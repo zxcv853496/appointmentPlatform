@@ -1,11 +1,10 @@
 import Alert from "@mui/material/Alert";
-import Button from "@mui/material/Button";
 import InputAdornment from "@mui/material/InputAdornment";
-import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/AuthShell";
+import { SubmitButton } from "@/components/form/SubmitButton";
+import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
 import { requireUser } from "@/lib/auth";
 import { codeFromError } from "@/lib/messages";
@@ -40,30 +39,36 @@ export default async function OnboardingPage({
   return (
     <AuthShell title={t("title")} subtitle={t("subtitle")}>
       <Notice code={error} />
-      <Stack component="form" action={createProvider} spacing={2.5}>
-        <TextField
+      <ValidatedForm
+        action={createProvider}
+        initialErrors={error === "slug_taken" ? { slug: { key: "slugTaken" } } : {}}
+        sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
+      >
+        <FormTextField
           name="display_name"
           label={t("displayName")}
           placeholder={t("displayNamePlaceholder")}
           required
+          autoFocus
           slotProps={{ htmlInput: { maxLength: 50 } }}
         />
-        <TextField
+        <FormTextField
           name="slug"
           label={t("slug")}
           placeholder="amy-nail"
           required
           helperText={t("slugHelp")}
+          patternMessage="slug"
           slotProps={{
-            htmlInput: { pattern: SLUG_PATTERN, title: t("slugHelp") },
+            htmlInput: { pattern: SLUG_PATTERN, maxLength: 32, autoCapitalize: "none" },
             input: { startAdornment: <InputAdornment position="start">{host}/</InputAdornment> },
           }}
         />
         <Alert severity="info">{t("note")}</Alert>
-        <Button type="submit" variant="contained" size="large">
+        <SubmitButton variant="contained" size="large">
           {t("submit")}
-        </Button>
-      </Stack>
+        </SubmitButton>
+      </ValidatedForm>
     </AuthShell>
   );
 }

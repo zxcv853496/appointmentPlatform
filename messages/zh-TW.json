@@ -12,7 +12,10 @@
     "delete": "刪除",
     "language": "語言",
     "minutes": "{count} 分鐘",
-    "price": "NT${amount, number}"
+    "price": "NT${amount, number}",
+    "goDashboard": "進入後台",
+    "copy": "複製",
+    "copied": "已複製"
   },
   "notices": {
     "provider_not_found": "找不到這個預約頁。",
@@ -192,7 +195,8 @@
         "other": "其他"
       },
       "earlyBird": "我有興趣參加早鳥預購（標準方案 NT$99 / 月，鎖價 12 個月）",
-      "submit": "加入候補名單"
+      "submit": "加入候補名單",
+      "igHelp": "方便我們了解你的作品，可不填"
     },
     "cta": {
       "title": "今天就把預約連結貼上 IG",
@@ -209,7 +213,9 @@
     "password": "密碼",
     "newPassword": "密碼（至少 8 個字元）",
     "noAccount": "還沒有帳號？",
-    "hasAccount": "已經有帳號？"
+    "hasAccount": "已經有帳號？",
+    "emailHelp": "用來登入與接收預約通知",
+    "passwordHelp": "至少 8 個字元"
   },
   "onboarding": {
     "title": "設定你的預約連結",
@@ -242,7 +248,12 @@
       "complete": "已完成",
       "no_show": "放鳥",
       "cancel": "取消"
-    }
+    },
+    "subtitle": "確認收款、標記完成或放鳥，都在這裡處理。",
+    "statToday": "今日預約",
+    "statAwaiting": "待確認收款",
+    "statMonth": "本月預約額度",
+    "emptyHint": "把預約連結貼到 IG 簡介，客人預約後會出現在這裡。"
   },
   "services": {
     "title": "服務項目",
@@ -257,8 +268,17 @@
     "price": "金額（NT$）",
     "paymentMode": "付款方式",
     "deposit": "訂金金額",
-    "depositHelp": "付款方式為「收訂金」時填寫",
-    "add": "新增"
+    "add": "新增",
+    "subtitle": "客人在預約頁會看到這些服務。",
+    "emptyHint": "先新增一個服務，預約頁才能開始接單。",
+    "durationHelp": "以 5 分鐘為單位",
+    "minutesUnit": "分鐘",
+    "paymentModeHelp": {
+      "none": "客人預約後直接成立，不需先付款",
+      "deposit": "客人需在期限內轉帳訂金，逾期自動取消",
+      "full": "客人需在期限內轉帳全額，逾期自動取消"
+    },
+    "depositHelp": "客人預約後要先轉帳的金額，不能高於服務金額"
   },
   "settings": {
     "title": "設定",
@@ -293,7 +313,20 @@
     "to": "結束日期（含）",
     "note": "備註",
     "notePlaceholder": "過年",
-    "addTimeOff": "新增休假"
+    "addTimeOff": "新增休假",
+    "subtitle": "預約頁資訊、預約規則、營業時間與休假。",
+    "displayNameHelp": "顯示在預約頁最上方",
+    "slugHelp": "修改後舊連結會失效，記得更新 IG 簡介",
+    "rulesHelp": "影響客人能選的時段與付款、取消期限。",
+    "bufferHelp": "兩個預約之間預留的整理時間",
+    "paymentDeadlineHelp": "預約後幾小時內要付款，最多 168 小時",
+    "cancelDeadlineHelp": "服務開始前幾小時以前，客人可以自行取消",
+    "hoursUnit": "小時",
+    "bankAccountHelp": "只填數字，可含連字號",
+    "open": "開始",
+    "close": "結束",
+    "timeOffHelp": "休假期間的日期不會出現在預約頁。",
+    "toHelp": "只休一天可以留空"
   },
   "booking": {
     "steps": {
@@ -312,7 +345,19 @@
     "phoneHelp": "請輸入 09 開頭的 10 碼手機號碼",
     "email": "Email",
     "emailHelp": "預約通知會寄到這裡",
-    "submit": "送出預約"
+    "submit": "送出預約",
+    "subtitle": "選擇服務與時段，填好資料就完成預約",
+    "calendarHint": "只有還有空檔的日期可以點選",
+    "morning": "上午",
+    "afternoon": "下午",
+    "evening": "晚上",
+    "noSlots": "這天已經約滿了，請選其他日期",
+    "summaryTitle": "預約內容",
+    "summaryEmpty": "選擇服務與時段後，會在這裡顯示預約內容。",
+    "duration": "時長",
+    "priceLabel": "服務金額",
+    "payNow": "需先轉帳",
+    "payNone": "不需預付"
   },
   "customer": {
     "title": "預約明細",
@@ -334,6 +379,35 @@
     "cancelUntil": "{time} 前可以自行取消。已付訂金是否退還請與店家聯絡。",
     "cancelButton": "取消這筆預約",
     "cancelClosed": "已超過可自行取消的期限，如需取消請直接聯絡店家。",
-    "bookAgain": "再預約一次"
+    "bookAgain": "再預約一次",
+    "reportHelp": "轉帳後回報末五碼，店家比較快確認，也會暫停自動取消。",
+    "headline": {
+      "pending_payment": "預約已送出，請完成付款",
+      "payment_reported": "已回報轉帳，等待店家確認",
+      "confirmed": "預約成功！",
+      "completed": "服務已完成，謝謝光臨",
+      "no_show": "這筆預約已標記為未到",
+      "cancelled": "這筆預約已取消"
+    }
+  },
+  "validation": {
+    "required": "此欄位必填",
+    "email": "Email 格式不正確，例如 name@example.com",
+    "minLength": "至少需要 {min} 個字元",
+    "min": "不能小於 {min}",
+    "max": "不能大於 {max}",
+    "step": "請輸入 {step} 的倍數",
+    "number": "請輸入數字",
+    "invalid": "格式不正確",
+    "phone": "請輸入 09 開頭的 10 碼手機號碼，例如 0912345678",
+    "slug": "3–32 個字元，只能用小寫英文、數字、連字號，開頭結尾不能是連字號",
+    "slugTaken": "這個網址已經有人使用，換一個試試",
+    "last5": "請輸入轉帳帳號的末 5 碼數字",
+    "igHandle": "IG 帳號只能包含英文、數字、底線與句點",
+    "bankAccount": "帳號只能包含數字與連字號，至少 6 碼",
+    "depositRequired": "選擇「收訂金」時要填訂金金額",
+    "depositTooHigh": "訂金不能高於服務金額",
+    "timeRange": "結束時間要晚於開始時間",
+    "dateRange": "結束日期不能早於開始日期"
   }
 }

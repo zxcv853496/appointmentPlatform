@@ -1,19 +1,26 @@
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import BeachAccessIcon from "@mui/icons-material/BeachAccess";
+import RuleIcon from "@mui/icons-material/Rule";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import StorefrontIcon from "@mui/icons-material/Storefront";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
+import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { getLocale, getTranslations } from "next-intl/server";
 import { logout } from "@/app/auth/actions";
+import { TimeOffForm } from "@/components/dashboard/TimeOffForm";
+import { SubmitButton } from "@/components/form/SubmitButton";
+import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { Notice } from "@/components/Notice";
-import { PageTitle, SectionTitle } from "@/components/PageTitle";
+import { PageTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
 import type { BusinessHours } from "@/lib/slots";
@@ -34,12 +41,30 @@ const WEEK = [
 
 type TimeOff = { id: string; starts_at: string; ends_at: string; note: string | null };
 
-function timeOffLabel(t: TimeOff, locale: AppLocale) {
-  const from = taipeiDateString(new Date(t.starts_at));
-  const to = addDays(taipeiDateString(new Date(t.ends_at)), -1);
+function timeOffLabel(item: TimeOff, locale: AppLocale) {
+  const from = taipeiDateString(new Date(item.starts_at));
+  const to = addDays(taipeiDateString(new Date(item.ends_at)), -1);
   return from === to
     ? formatDateLabel(from, locale)
     : `${formatDateLabel(from, locale)} – ${formatDateLabel(to, locale)}`;
+}
+
+function Heading({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle?: string }) {
+  return (
+    <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", mb: 2.5 }}>
+      <Box sx={{ color: "primary.main", mt: 0.25 }}>{icon}</Box>
+      <Box>
+        <Typography variant="h4" component="h2">
+          {title}
+        </Typography>
+        {subtitle && (
+          <Typography variant="body2" color="text.secondary">
+            {subtitle}
+          </Typography>
+        )}
+      </Box>
+    </Stack>
+  );
 }
 
 export default async function SettingsPage({
@@ -61,10 +86,11 @@ export default async function SettingsPage({
       .returns<TimeOff[]>(),
   ]);
   const byDay = new Map(hours?.map((h) => [h.weekday, h]));
+  const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
 
   return (
     <>
-      <PageTitle>{t("settings.title")}</PageTitle>
+      <PageTitle subtitle={t("settings.subtitle")}>{t("settings.title")}</PageTitle>
       <Notice code={error} />
       <Notice code={notice} ok />
 
@@ -72,70 +98,90 @@ export default async function SettingsPage({
         {/* Profile, rules and bank account */}
         <Card>
           <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-            <Box component="form" action={saveProfile}>
-              <SectionTitle>{t("settings.profileTitle")}</SectionTitle>
+            <ValidatedForm
+              action={saveProfile}
+              initialErrors={error === "slug_taken" ? { slug: { key: "slugTaken" } } : {}}
+            >
+              <Heading icon={<StorefrontIcon />} title={t("settings.profileTitle")} />
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
+                  <FormTextField
                     name="display_name"
                     label={t("settings.displayName")}
                     defaultValue={provider.display_name}
                     required
+                    helperText={t("settings.displayNameHelp")}
                     slotProps={{ htmlInput: { maxLength: 50 } }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 6 }}>
-                  <TextField
+                  <FormTextField
                     name="slug"
                     label={t("settings.slug")}
                     defaultValue={provider.slug}
                     required
-                    helperText={t("onboarding.slugHelp")}
-                    slotProps={{ htmlInput: { pattern: SLUG_PATTERN } }}
+                    helperText={t("settings.slugHelp")}
+                    patternMessage="slug"
+                    slotProps={{
+                      htmlInput: { pattern: SLUG_PATTERN, maxLength: 32 },
+                      input: { startAdornment: <InputAdornment position="start">{host}/</InputAdornment> },
+                    }}
                   />
                 </Grid>
               </Grid>
 
               <Divider sx={{ my: 3 }} />
-              <SectionTitle>{t("settings.rulesTitle")}</SectionTitle>
+              <Heading icon={<RuleIcon />} title={t("settings.rulesTitle")} subtitle={t("settings.rulesHelp")} />
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
+                  <FormTextField
                     name="buffer_minutes"
                     type="number"
                     label={t("settings.buffer")}
                     defaultValue={provider.buffer_minutes}
-                    slotProps={{ htmlInput: { min: 0, max: 240, step: 5 } }}
+                    required
+                    helperText={t("settings.bufferHelp")}
+                    slotProps={{
+                      htmlInput: { min: 0, max: 240, step: 5 },
+                      input: { endAdornment: <InputAdornment position="end">{t("services.minutesUnit")}</InputAdornment> },
+                    }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
+                  <FormTextField
                     name="payment_deadline_hours"
                     type="number"
                     label={t("settings.paymentDeadline")}
                     defaultValue={provider.payment_deadline_hours}
-                    slotProps={{ htmlInput: { min: 1, max: 168 } }}
+                    required
+                    helperText={t("settings.paymentDeadlineHelp")}
+                    slotProps={{
+                      htmlInput: { min: 1, max: 168 },
+                      input: { endAdornment: <InputAdornment position="end">{t("settings.hoursUnit")}</InputAdornment> },
+                    }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
+                  <FormTextField
                     name="cancel_deadline_hours"
                     type="number"
                     label={t("settings.cancelDeadline")}
                     defaultValue={provider.cancel_deadline_hours}
-                    slotProps={{ htmlInput: { min: 0, max: 336 } }}
+                    required
+                    helperText={t("settings.cancelDeadlineHelp")}
+                    slotProps={{
+                      htmlInput: { min: 0, max: 336 },
+                      input: { endAdornment: <InputAdornment position="end">{t("settings.hoursUnit")}</InputAdornment> },
+                    }}
                   />
                 </Grid>
               </Grid>
 
               <Divider sx={{ my: 3 }} />
-              <SectionTitle>{t("settings.bankTitle")}</SectionTitle>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: -1, mb: 2 }}>
-                {t("settings.bankHelp")}
-              </Typography>
+              <Heading icon={<AccountBalanceIcon />} title={t("settings.bankTitle")} subtitle={t("settings.bankHelp")} />
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
+                  <FormTextField
                     name="bank_name"
                     label={t("settings.bankName")}
                     placeholder={t("settings.bankNamePlaceholder")}
@@ -144,15 +190,17 @@ export default async function SettingsPage({
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
+                  <FormTextField
                     name="bank_account"
                     label={t("settings.bankAccount")}
                     defaultValue={provider.bank_account ?? ""}
-                    slotProps={{ htmlInput: { maxLength: 30, inputMode: "numeric" } }}
+                    helperText={t("settings.bankAccountHelp")}
+                    patternMessage="bankAccount"
+                    slotProps={{ htmlInput: { maxLength: 30, inputMode: "numeric", pattern: "[0-9\\-]{6,30}" } }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
+                  <FormTextField
                     name="account_holder"
                     label={t("settings.accountHolder")}
                     defaultValue={provider.account_holder ?? ""}
@@ -160,61 +208,61 @@ export default async function SettingsPage({
                   />
                 </Grid>
               </Grid>
-              <Button type="submit" variant="contained" sx={{ mt: 3 }}>
+              <SubmitButton variant="contained" sx={{ mt: 3 }}>
                 {t("common.save")}
-              </Button>
-            </Box>
+              </SubmitButton>
+            </ValidatedForm>
           </CardContent>
         </Card>
 
         {/* Business hours */}
         <Card>
           <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-            <SectionTitle>{t("settings.hoursTitle")}</SectionTitle>
-            <Stack component="form" action={saveHours} spacing={1.5}>
-              {WEEK.map(([d, key]) => {
-                const h = byDay.get(d);
-                return (
-                  <Stack key={d} direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-                    <FormControlLabel
-                      control={<Checkbox name={`open_${d}`} defaultChecked={!!h} />}
-                      label={t(`settings.weekdays.${key}`)}
-                      sx={{ width: { xs: 88, sm: 110 }, mr: 0 }}
-                    />
-                    <TextField
-                      type="time"
-                      name={`start_${d}`}
-                      defaultValue={h?.start_time.slice(0, 5) ?? "10:00"}
-                      sx={{ maxWidth: 140 }}
-                      slotProps={{ htmlInput: { "aria-label": `${t(`settings.weekdays.${key}`)} start` } }}
-                    />
-                    <Typography color="text.secondary">–</Typography>
-                    <TextField
-                      type="time"
-                      name={`end_${d}`}
-                      defaultValue={h?.end_time.slice(0, 5) ?? "19:00"}
-                      sx={{ maxWidth: 140 }}
-                      slotProps={{ htmlInput: { "aria-label": `${t(`settings.weekdays.${key}`)} end` } }}
-                    />
-                  </Stack>
-                );
-              })}
-              <Typography variant="body2" color="text.secondary">
-                {t("settings.hoursHelp")}
-              </Typography>
-              <Box>
-                <Button type="submit" variant="contained">
-                  {t("settings.saveHours")}
-                </Button>
-              </Box>
-            </Stack>
+            <Heading icon={<ScheduleIcon />} title={t("settings.hoursTitle")} subtitle={t("settings.hoursHelp")} />
+            <ValidatedForm action={saveHours} checks={["hours"]}>
+              <Stack spacing={1.5}>
+                {WEEK.map(([d, key]) => {
+                  const h = byDay.get(d);
+                  const day = t(`settings.weekdays.${key}`);
+                  return (
+                    <Stack key={d} direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
+                      <FormControlLabel
+                        control={<Checkbox name={`open_${d}`} defaultChecked={!!h} />}
+                        label={day}
+                        sx={{ width: { xs: 84, sm: 110 }, mr: 0, mt: -0.25 }}
+                      />
+                      <FormTextField
+                        type="time"
+                        name={`start_${d}`}
+                        defaultValue={h?.start_time.slice(0, 5) ?? "10:00"}
+                        sx={{ maxWidth: 150 }}
+                        slotProps={{ htmlInput: { "aria-label": `${day} ${t("settings.open")}`, step: 300 } }}
+                      />
+                      <Typography color="text.secondary" sx={{ pt: 1 }}>
+                        –
+                      </Typography>
+                      <FormTextField
+                        type="time"
+                        name={`end_${d}`}
+                        defaultValue={h?.end_time.slice(0, 5) ?? "19:00"}
+                        sx={{ maxWidth: 150 }}
+                        slotProps={{ htmlInput: { "aria-label": `${day} ${t("settings.close")}`, step: 300 } }}
+                      />
+                    </Stack>
+                  );
+                })}
+                <Box>
+                  <SubmitButton variant="contained">{t("settings.saveHours")}</SubmitButton>
+                </Box>
+              </Stack>
+            </ValidatedForm>
           </CardContent>
         </Card>
 
         {/* Time off */}
         <Card>
           <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-            <SectionTitle>{t("settings.timeOffTitle")}</SectionTitle>
+            <Heading icon={<BeachAccessIcon />} title={t("settings.timeOffTitle")} subtitle={t("settings.timeOffHelp")} />
             <Stack spacing={1} sx={{ mb: 3 }}>
               {timeOff?.map((item) => (
                 <Stack
@@ -234,9 +282,9 @@ export default async function SettingsPage({
                   </Typography>
                   <form action={deleteTimeOff}>
                     <input type="hidden" name="id" value={item.id} />
-                    <Button type="submit" size="small" color="error">
+                    <SubmitButton size="small" color="error">
                       {t("common.delete")}
-                    </Button>
+                    </SubmitButton>
                   </form>
                 </Stack>
               ))}
@@ -246,35 +294,7 @@ export default async function SettingsPage({
                 </Typography>
               )}
             </Stack>
-            <Box component="form" action={addTimeOff}>
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 6, md: 3 }}>
-                  <TextField
-                    type="date"
-                    name="from"
-                    label={t("settings.from")}
-                    required
-                    slotProps={{ inputLabel: { shrink: true } }}
-                  />
-                </Grid>
-                <Grid size={{ xs: 6, md: 3 }}>
-                  <TextField type="date" name="to" label={t("settings.to")} slotProps={{ inputLabel: { shrink: true } }} />
-                </Grid>
-                <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField
-                    name="note"
-                    label={t("settings.note")}
-                    placeholder={t("settings.notePlaceholder")}
-                    slotProps={{ htmlInput: { maxLength: 100 } }}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 2 }}>
-                  <Button type="submit" variant="outlined" fullWidth sx={{ height: 40 }}>
-                    {t("settings.addTimeOff")}
-                  </Button>
-                </Grid>
-              </Grid>
-            </Box>
+            <TimeOffForm action={addTimeOff} />
           </CardContent>
         </Card>
 
@@ -284,9 +304,9 @@ export default async function SettingsPage({
             <Stack spacing={2}>
               <LocaleSwitcher fullWidth />
               <form action={logout}>
-                <Button type="submit" fullWidth variant="outlined" color="inherit">
+                <SubmitButton fullWidth variant="outlined" color="inherit">
                   {t("common.logout")}
-                </Button>
+                </SubmitButton>
               </form>
             </Stack>
           </CardContent>

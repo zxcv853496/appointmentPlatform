@@ -7,11 +7,17 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { createClient } from "@/lib/supabase/server";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 
 /** Header for the landing, auth and public booking pages. */
 export async function SiteHeader({ showAuth = false }: { showAuth?: boolean }) {
   const t = await getTranslations();
+  let loggedIn = false;
+  if (showAuth) {
+    const { data } = await (await createClient()).auth.getClaims();
+    loggedIn = !!data?.claims;
+  }
   return (
     <AppBar position="sticky" sx={{ bgcolor: "background.default", borderBottom: 1, borderColor: "divider" }}>
       <Container maxWidth="lg">
@@ -26,16 +32,21 @@ export async function SiteHeader({ showAuth = false }: { showAuth?: boolean }) {
           </Box>
           <Box sx={{ flex: 1 }} />
           <LocaleSwitcher />
-          {showAuth && (
-            <>
-              <Button component={Link} href="/login" sx={{ display: { xs: "none", sm: "inline-flex" } }}>
-                {t("common.login")}
+          {showAuth &&
+            (loggedIn ? (
+              <Button component={Link} href="/dashboard" variant="contained">
+                {t("common.goDashboard")}
               </Button>
-              <Button component={Link} href="/signup" variant="contained">
-                {t("common.signup")}
-              </Button>
-            </>
-          )}
+            ) : (
+              <>
+                <Button component={Link} href="/login" sx={{ display: { xs: "none", sm: "inline-flex" } }}>
+                  {t("common.login")}
+                </Button>
+                <Button component={Link} href="/signup" variant="contained">
+                  {t("common.signup")}
+                </Button>
+              </>
+            ))}
         </Toolbar>
       </Container>
     </AppBar>

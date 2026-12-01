@@ -1,3 +1,6 @@
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Container from "@mui/material/Container";
@@ -17,11 +20,14 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <>
+    <Box sx={{ minHeight: "100vh", background: "linear-gradient(160deg, #fbf7f5 0%, #f8e9ef 60%, #f3dbe5 100%)" }}>
       <SiteHeader />
       <Container component="main" maxWidth="xs" sx={{ py: { xs: 4, sm: 8 } }}>
-        <Card>
+        <Card sx={{ boxShadow: "0 20px 50px -25px rgba(150, 42, 80, 0.35)", border: 0 }}>
           <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+            <Avatar sx={{ bgcolor: "#fdf1f5", color: "primary.main", width: 48, height: 48, mb: 2 }}>
+              <EventAvailableIcon />
+            </Avatar>
             <Typography variant="h3" component="h1">
               {title}
             </Typography>
@@ -39,6 +45,6 @@ export function AuthShell({
           </Typography>
         )}
       </Container>
-    </>
+    </Box>
   );
 }

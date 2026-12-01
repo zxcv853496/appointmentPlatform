@@ -1,11 +1,10 @@
-import Button from "@mui/material/Button";
 import MuiLink from "@mui/material/Link";
-import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signup } from "@/app/auth/actions";
 import { AuthShell } from "@/components/AuthShell";
+import { SubmitButton } from "@/components/form/SubmitButton";
+import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
 
 export default async function SignupPage({
@@ -31,20 +30,29 @@ export default async function SignupPage({
       }
     >
       <Notice code={error} />
-      <Stack component="form" action={signup} spacing={2}>
-        <TextField name="email" type="email" label={t("email")} required autoComplete="email" />
-        <TextField
+      <ValidatedForm action={signup} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <FormTextField
+          name="email"
+          type="email"
+          label={t("email")}
+          required
+          autoComplete="email"
+          autoFocus
+          helperText={t("emailHelp")}
+        />
+        <FormTextField
           name="password"
           type="password"
-          label={t("newPassword")}
+          label={t("password")}
           required
           autoComplete="new-password"
+          helperText={t("passwordHelp")}
           slotProps={{ htmlInput: { minLength: 8 } }}
         />
-        <Button type="submit" variant="contained" size="large">
+        <SubmitButton variant="contained" size="large">
           {c("signup")}
-        </Button>
-      </Stack>
+        </SubmitButton>
+      </ValidatedForm>
     </AuthShell>
   );
 }

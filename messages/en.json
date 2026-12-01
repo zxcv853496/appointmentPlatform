@@ -12,7 +12,10 @@
     "delete": "Delete",
     "language": "Language",
     "minutes": "{count} min",
-    "price": "NT${amount, number}"
+    "price": "NT${amount, number}",
+    "goDashboard": "Go to dashboard",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "notices": {
     "provider_not_found": "This booking page doesn't exist.",
@@ -192,7 +195,8 @@
         "other": "Other"
       },
       "earlyBird": "I'm interested in the early-bird offer (Standard plan at NT$99 / month, locked for 12 months)",
-      "submit": "Join the waitlist"
+      "submit": "Join the waitlist",
+      "igHelp": "Helps us see your work. Optional"
     },
     "cta": {
       "title": "Put your booking link on IG today",
@@ -209,7 +213,9 @@
     "password": "Password",
     "newPassword": "Password (at least 8 characters)",
     "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?"
+    "hasAccount": "Already have an account?",
+    "emailHelp": "Used to log in and receive booking emails",
+    "passwordHelp": "At least 8 characters"
   },
   "onboarding": {
     "title": "Set up your booking link",
@@ -242,7 +248,12 @@
       "complete": "Completed",
       "no_show": "No-show",
       "cancel": "Cancel"
-    }
+    },
+    "subtitle": "Confirm payments and mark bookings completed or no-show.",
+    "statToday": "Today",
+    "statAwaiting": "Awaiting payment",
+    "statMonth": "This month",
+    "emptyHint": "Put your booking link in your IG bio. New bookings will show up here."
   },
   "services": {
     "title": "Services",
@@ -257,8 +268,17 @@
     "price": "Price (NT$)",
     "paymentMode": "Payment",
     "deposit": "Deposit amount",
-    "depositHelp": "Required when payment is Deposit",
-    "add": "Add"
+    "add": "Add",
+    "subtitle": "Clients see these services on your booking page.",
+    "emptyHint": "Add a service so your booking page can take bookings.",
+    "durationHelp": "In 5-minute steps",
+    "minutesUnit": "min",
+    "paymentModeHelp": {
+      "none": "Bookings are confirmed right away, no payment needed",
+      "deposit": "Clients transfer a deposit by the deadline or the booking is cancelled",
+      "full": "Clients transfer the full price by the deadline or the booking is cancelled"
+    },
+    "depositHelp": "Paid up front, no more than the price"
   },
   "settings": {
     "title": "Settings",
@@ -293,7 +313,20 @@
     "to": "End date (inclusive)",
     "note": "Note",
     "notePlaceholder": "Lunar New Year",
-    "addTimeOff": "Add time off"
+    "addTimeOff": "Add time off",
+    "subtitle": "Booking page details, rules, business hours and time off.",
+    "displayNameHelp": "Shown at the top of your booking page",
+    "slugHelp": "Changing it breaks the old link, so update your IG bio",
+    "rulesHelp": "These affect which times clients can pick and the payment and cancellation deadlines.",
+    "bufferHelp": "Break time kept free between bookings",
+    "paymentDeadlineHelp": "Hours after booking to pay, up to 168",
+    "cancelDeadlineHelp": "Clients can cancel until this many hours before the start",
+    "hoursUnit": "hours",
+    "bankAccountHelp": "Digits only, hyphens allowed",
+    "open": "opens",
+    "close": "closes",
+    "timeOffHelp": "Days off don't appear on your booking page.",
+    "toHelp": "Leave empty for a single day"
   },
   "booking": {
     "steps": {
@@ -312,7 +345,19 @@
     "phoneHelp": "A 10-digit Taiwan mobile number starting with 09",
     "email": "Email",
     "emailHelp": "Booking updates are sent here",
-    "submit": "Book now"
+    "submit": "Book now",
+    "subtitle": "Pick a service and a time, add your details and you're booked",
+    "calendarHint": "Only dates with open times can be selected",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "noSlots": "This day is fully booked. Please pick another date",
+    "summaryTitle": "Your booking",
+    "summaryEmpty": "Your booking details will appear here once you pick a service and time.",
+    "duration": "Duration",
+    "priceLabel": "Price",
+    "payNow": "Pay up front",
+    "payNone": "Nothing to pay now"
   },
   "customer": {
     "title": "Your booking",
@@ -334,6 +379,35 @@
     "cancelUntil": "You can cancel until {time}. Ask the studio about refunding any deposit.",
     "cancelButton": "Cancel this booking",
     "cancelClosed": "The self-cancellation deadline has passed. Please contact the studio to cancel.",
-    "bookAgain": "Book again"
+    "bookAgain": "Book again",
+    "reportHelp": "Reporting the last 5 digits helps the studio confirm faster and pauses auto-cancellation.",
+    "headline": {
+      "pending_payment": "Booking received. Please complete payment",
+      "payment_reported": "Transfer reported. Waiting for confirmation",
+      "confirmed": "You're booked!",
+      "completed": "Completed. Thanks for visiting",
+      "no_show": "This booking was marked as a no-show",
+      "cancelled": "This booking was cancelled"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Enter a valid email, e.g. name@example.com",
+    "minLength": "Use at least {min} characters",
+    "min": "Must be {min} or more",
+    "max": "Must be {max} or less",
+    "step": "Use a multiple of {step}",
+    "number": "Enter a number",
+    "invalid": "Invalid format",
+    "phone": "Enter a 10-digit mobile number starting with 09, e.g. 0912345678",
+    "slug": "3–32 lowercase letters, numbers or hyphens, not starting or ending with a hyphen",
+    "slugTaken": "This URL is taken. Try another one",
+    "last5": "Enter the last 5 digits of your transfer account",
+    "igHandle": "Instagram handles use letters, numbers, underscores and periods",
+    "bankAccount": "Digits and hyphens only, at least 6 characters",
+    "depositRequired": "Enter a deposit amount when payment is Deposit",
+    "depositTooHigh": "The deposit can't be more than the price",
+    "timeRange": "End time must be after start time",
+    "dateRange": "End date can't be before the start date"
   }
 }

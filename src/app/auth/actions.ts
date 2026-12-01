@@ -13,7 +13,10 @@ function credentials(formData: FormData) {
 export async function login(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(credentials(formData));
-  if (error) redirect("/login?error=login_failed");
+  if (error) {
+    console.error("[login] Supabase error:", error.status, error.code, error.message);
+    redirect("/login?error=login_failed");
+  }
   redirect("/dashboard");
 }
 
@@ -23,7 +26,10 @@ export async function signup(formData: FormData) {
     ...credentials(formData),
     options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm` },
   });
-  if (error) redirect("/signup?error=signup_failed");
+  if (error) {
+    console.error("[signup] Supabase error:", error.status, error.code, error.message);
+    redirect("/signup?error=signup_failed");
+  }
   // With email confirmation on, there is no session until the link is clicked.
   if (!data.session) redirect("/login?notice=check_email");
   redirect("/onboarding");

@@ -10,7 +10,6 @@ import AppBar from "@mui/material/AppBar";
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
@@ -25,6 +24,7 @@ import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { SubmitButton } from "@/components/form/SubmitButton";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 
 const DRAWER_WIDTH = 248;
@@ -101,9 +101,9 @@ export function DashboardShell({
           <Stack spacing={1.5} sx={{ p: 2 }}>
             <LocaleSwitcher fullWidth />
             <Box component="form" action={logoutAction}>
-              <Button type="submit" fullWidth color="inherit" startIcon={<LogoutIcon />}>
+              <SubmitButton fullWidth color="inherit" startIcon={<LogoutIcon />}>
                 {t("common.logout")}
-              </Button>
+              </SubmitButton>
             </Box>
           </Stack>
         </Stack>

@@ -1,23 +1,22 @@
+import DesignServicesIcon from "@mui/icons-material/DesignServices";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
-import Grid from "@mui/material/Grid";
-import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ServiceForm } from "@/components/dashboard/ServiceForm";
+import { SubmitButton } from "@/components/form/SubmitButton";
 import { Notice } from "@/components/Notice";
-import { PageTitle, SectionTitle } from "@/components/PageTitle";
+import { EmptyState, PageTitle, SectionTitle } from "@/components/PageTitle";
 import { requireProvider } from "@/lib/auth";
 import { codeFromError } from "@/lib/messages";
-import type { PaymentMode, Service } from "@/lib/types";
-
-const PAYMENT_MODES: PaymentMode[] = ["none", "deposit", "full"];
+import { upfrontAmount, type PaymentMode, type Service } from "@/lib/types";
 
 async function createService(formData: FormData) {
   "use server";
@@ -33,6 +32,7 @@ async function createService(formData: FormData) {
   });
   if (error) redirect(`/dashboard/services?error=${codeFromError(error)}`);
   revalidatePath("/dashboard/services");
+  redirect("/dashboard/services?notice=saved");
 }
 
 async function toggleService(formData: FormData) {
@@ -48,9 +48,9 @@ async function toggleService(formData: FormData) {
 export default async function ServicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, notice } = await searchParams;
   const { supabase } = await requireProvider();
   const t = await getTranslations();
   const { data: services } = await supabase
@@ -61,96 +61,63 @@ export default async function ServicesPage({
 
   return (
     <>
-      <PageTitle>{t("services.title")}</PageTitle>
+      <PageTitle subtitle={t("services.subtitle")}>{t("services.title")}</PageTitle>
       <Notice code={error} />
+      <Notice code={notice} ok />
 
       <Stack spacing={1.5} sx={{ mb: 4 }}>
-        {services?.map((s) => (
-          <Card key={s.id} sx={{ opacity: s.is_active ? 1 : 0.65 }}>
-            <CardContent sx={{ display: "flex", alignItems: "center", gap: 2, "&:last-child": { pb: 2 } }}>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                  <Typography sx={{ fontWeight: 700 }}>{s.name}</Typography>
-                  {!s.is_active && <Chip size="small" label={t("services.inactive")} />}
-                </Stack>
-                <Typography variant="body2" color="text.secondary">
-                  {t("common.minutes", { count: s.duration_minutes })} · {t("common.price", { amount: s.price })} ·{" "}
-                  {t(`paymentMode.${s.payment_mode}`)}
-                  {s.payment_mode === "deposit" && ` ${t("common.price", { amount: s.deposit_amount ?? 0 })}`}
-                </Typography>
-              </Box>
-              <form action={toggleService}>
-                <input type="hidden" name="id" value={s.id} />
-                <input type="hidden" name="is_active" value={String(!s.is_active)} />
-                <Button type="submit" variant="outlined" size="small">
-                  {s.is_active ? t("services.deactivate") : t("services.activate")}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        ))}
-        {!services?.length && <Typography color="text.secondary">{t("services.empty")}</Typography>}
+        {services?.map((s) => {
+          const up = upfrontAmount(s);
+          return (
+            <Card key={s.id} sx={{ opacity: s.is_active ? 1 : 0.6 }}>
+              <CardContent sx={{ display: "flex", alignItems: "center", gap: 2, "&:last-child": { pb: 2 } }}>
+                <Avatar sx={{ bgcolor: "#fdf1f5", color: "primary.main", display: { xs: "none", sm: "flex" } }}>
+                  <DesignServicesIcon />
+                </Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                    <Typography sx={{ fontWeight: 700 }} noWrap>
+                      {s.name}
+                    </Typography>
+                    {!s.is_active && <Chip size="small" label={t("services.inactive")} />}
+                  </Stack>
+                  <Stack
+                    direction="row"
+                    spacing={1.5}
+                    useFlexGap
+                    sx={{ flexWrap: "wrap", color: "text.secondary", mt: 0.25 }}
+                  >
+                    <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+                      <ScheduleIcon sx={{ fontSize: 16 }} />
+                      <Typography variant="body2">{t("common.minutes", { count: s.duration_minutes })}</Typography>
+                    </Stack>
+                    <Typography variant="body2">{t("common.price", { amount: s.price })}</Typography>
+                    <Typography variant="body2" color={up > 0 ? "primary" : undefined}>
+                      {t(`paymentMode.${s.payment_mode}`)}
+                      {up > 0 && ` ${t("common.price", { amount: up })}`}
+                    </Typography>
+                  </Stack>
+                </Box>
+                <form action={toggleService}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <input type="hidden" name="is_active" value={String(!s.is_active)} />
+                  <SubmitButton variant="outlined" size="small">
+                    {s.is_active ? t("services.deactivate") : t("services.activate")}
+                  </SubmitButton>
+                </form>
+              </CardContent>
+            </Card>
+          );
+        })}
+        {!services?.length && (
+          <EmptyState icon={<DesignServicesIcon />} title={t("services.empty")} body={t("services.emptyHint")} />
+        )}
       </Stack>
 
       <Card>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
           <SectionTitle>{t("services.addTitle")}</SectionTitle>
-          <Box component="form" action={createService}>
-            <Grid container spacing={2}>
-              <Grid size={12}>
-                <TextField
-                  name="name"
-                  label={t("services.name")}
-                  placeholder={t("services.namePlaceholder")}
-                  required
-                  slotProps={{ htmlInput: { maxLength: 50 } }}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, md: 3 }}>
-                <TextField
-                  name="duration_minutes"
-                  type="number"
-                  label={t("services.duration")}
-                  defaultValue={60}
-                  required
-                  slotProps={{ htmlInput: { min: 5, max: 720, step: 5 } }}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, md: 3 }}>
-                <TextField
-                  name="price"
-                  type="number"
-                  label={t("services.price")}
-                  defaultValue={0}
-                  required
-                  slotProps={{ htmlInput: { min: 0 } }}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, md: 3 }}>
-                <TextField name="payment_mode" select label={t("services.paymentMode")} defaultValue="deposit">
-                  {PAYMENT_MODES.map((m) => (
-                    <MenuItem key={m} value={m}>
-                      {t(`paymentMode.${m}`)}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Grid>
-              <Grid size={{ xs: 6, md: 3 }}>
-                <TextField
-                  name="deposit_amount"
-                  type="number"
-                  label={t("services.deposit")}
-                  helperText={t("services.depositHelp")}
-                  slotProps={{ htmlInput: { min: 1 } }}
-                />
-              </Grid>
-              <Grid size={12}>
-                <Button type="submit" variant="contained">
-                  {t("services.add")}
-                </Button>
-              </Grid>
-            </Grid>
-          </Box>
+          <ServiceForm action={createService} />
         </CardContent>
       </Card>
     </>

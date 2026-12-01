@@ -13,7 +13,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale}>
       <body>
-        <Providers>
+        <Providers locale={locale}>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
         </Providers>
       </body>

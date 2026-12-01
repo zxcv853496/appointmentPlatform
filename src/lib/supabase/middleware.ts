@@ -27,13 +27,23 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const { pathname } = request.nextUrl;
+  const loggedIn = !!data?.claims;
   const needsLogin = pathname.startsWith("/dashboard") || pathname === "/onboarding";
-  if (!data?.claims && needsLogin) {
+  const authPage = pathname === "/login" || pathname === "/signup";
+
+  const redirectTo = (target: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = target;
     url.search = "";
-    return NextResponse.redirect(url);
-  }
+    const redirect = NextResponse.redirect(url);
+    // Keep any refreshed session cookies.
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
+  if (!loggedIn && needsLogin) return redirectTo("/login");
+  // Already logged in: skip the login / sign-up forms.
+  if (loggedIn && authPage) return redirectTo("/dashboard");
 
   return response;
 }
