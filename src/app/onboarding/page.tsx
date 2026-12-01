@@ -1,7 +1,15 @@
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import InputAdornment from "@mui/material/InputAdornment";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { AuthShell } from "@/components/AuthShell";
 import { Notice } from "@/components/Notice";
 import { requireUser } from "@/lib/auth";
 import { codeFromError } from "@/lib/messages";
+import { SLUG_PATTERN } from "@/lib/slug";
 
 async function createProvider(formData: FormData) {
   "use server";
@@ -10,6 +18,7 @@ async function createProvider(formData: FormData) {
     id: userId,
     slug: String(formData.get("slug") ?? "").trim().toLowerCase(),
     display_name: String(formData.get("display_name") ?? "").trim(),
+    locale: await getLocale(),
   });
   if (error) redirect(`/onboarding?error=${codeFromError(error)}`);
   redirect("/dashboard/services");
@@ -25,33 +34,36 @@ export default async function OnboardingPage({
   if (existing) redirect("/dashboard");
 
   const { error } = await searchParams;
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const t = await getTranslations("onboarding");
+  const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
 
   return (
-    <main className="container">
-      <h1>設定你的預約連結</h1>
+    <AuthShell title={t("title")} subtitle={t("subtitle")}>
       <Notice code={error} />
-      <form action={createProvider} className="stack card">
-        <label>
-          顯示名稱（預約頁標題）
-          <input name="display_name" required maxLength={50} placeholder="Amy 美甲工作室" />
-        </label>
-        <label>
-          預約網址
-          <span className="row">
-            <span className="muted">{site}/</span>
-            <input
-              name="slug"
-              required
-              pattern="[a-z0-9][a-z0-9\-]{1,30}[a-z0-9]"
-              title="3–32 個字元，只能用小寫英文、數字、連字號，開頭結尾不能是連字號"
-              placeholder="amy-nail"
-            />
-          </span>
-        </label>
-        <p className="muted">建立後可以在設定頁修改，但改了之後舊連結會失效。</p>
-        <button type="submit">建立</button>
-      </form>
-    </main>
+      <Stack component="form" action={createProvider} spacing={2.5}>
+        <TextField
+          name="display_name"
+          label={t("displayName")}
+          placeholder={t("displayNamePlaceholder")}
+          required
+          slotProps={{ htmlInput: { maxLength: 50 } }}
+        />
+        <TextField
+          name="slug"
+          label={t("slug")}
+          placeholder="amy-nail"
+          required
+          helperText={t("slugHelp")}
+          slotProps={{
+            htmlInput: { pattern: SLUG_PATTERN, title: t("slugHelp") },
+            input: { startAdornment: <InputAdornment position="start">{host}/</InputAdornment> },
+          }}
+        />
+        <Alert severity="info">{t("note")}</Alert>
+        <Button type="submit" variant="contained" size="large">
+          {t("submit")}
+        </Button>
+      </Stack>
+    </AuthShell>
   );
 }

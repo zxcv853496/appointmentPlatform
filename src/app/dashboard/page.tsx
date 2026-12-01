@@ -1,31 +1,82 @@
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import LinearProgress from "@mui/material/LinearProgress";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { StatusChip } from "@/components/dashboard/StatusChip";
 import { Notice } from "@/components/Notice";
+import { PageTitle } from "@/components/PageTitle";
+import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
 import { formatDateTime, formatTime, taipeiDateString, taipeiInstant } from "@/lib/time";
-import {
-  CANCEL_REASON_LABEL,
-  PLAN_LIMIT,
-  STATUS_LABEL,
-  type Booking,
-  type BookingStatus,
-} from "@/lib/types";
+import { PLAN_LIMIT, type Booking, type BookingStatus } from "@/lib/types";
 import { updateBookingStatus, type BookingAction } from "./actions";
 
-const BUTTONS: Partial<Record<BookingStatus, { action: BookingAction; label: string; danger?: boolean }[]>> = {
-  pending_payment: [
-    { action: "confirm_payment", label: "確認收款" },
-    { action: "cancel", label: "取消", danger: true },
-  ],
-  payment_reported: [
-    { action: "confirm_payment", label: "確認收款" },
-    { action: "cancel", label: "取消", danger: true },
-  ],
-  confirmed: [
-    { action: "complete", label: "已完成" },
-    { action: "no_show", label: "放鳥" },
-    { action: "cancel", label: "取消", danger: true },
-  ],
+const BUTTONS: Partial<Record<BookingStatus, BookingAction[]>> = {
+  pending_payment: ["confirm_payment", "cancel"],
+  payment_reported: ["confirm_payment", "cancel"],
+  confirmed: ["complete", "no_show", "cancel"],
 };
+
+async function BookingActions({ booking }: { booking: Booking }) {
+  const t = await getTranslations("bookings.actions");
+  const actions = BUTTONS[booking.status];
+  if (!actions) return null;
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+      {actions.map((action) => (
+        <form key={action} action={updateBookingStatus}>
+          <input type="hidden" name="id" value={booking.id} />
+          <input type="hidden" name="action" value={action} />
+          <Button
+            type="submit"
+            size="small"
+            variant={action === "confirm_payment" ? "contained" : "outlined"}
+            color={action === "cancel" ? "error" : "primary"}
+          >
+            {t(action)}
+          </Button>
+        </form>
+      ))}
+    </Stack>
+  );
+}
+
+async function StatusDetails({ booking, locale }: { booking: Booking; locale: AppLocale }) {
+  const t = await getTranslations();
+  return (
+    <>
+      {booking.transfer_last5 && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+          {t("bookings.last5", { value: booking.transfer_last5 })}
+        </Typography>
+      )}
+      {booking.status === "pending_payment" && booking.payment_due_at && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+          {t("bookings.paymentDue", { time: formatDateTime(booking.payment_due_at, locale) })}
+        </Typography>
+      )}
+      {booking.cancel_reason && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+          {t(`cancelReason.${booking.cancel_reason}`)}
+        </Typography>
+      )}
+    </>
+  );
+}
 
 export default async function BookingsPage({
   searchParams,
@@ -35,6 +86,8 @@ export default async function BookingsPage({
   const { view, error } = await searchParams;
   const showPast = view === "past";
   const { supabase, provider } = await requireProvider();
+  const t = await getTranslations("bookings");
+  const locale = await getLocale();
 
   const today = taipeiDateString(new Date());
   const todayStart = taipeiInstant(today, 0).toISOString();
@@ -44,88 +97,146 @@ export default async function BookingsPage({
   query = showPast
     ? query.lt("starts_at", todayStart).order("starts_at", { ascending: false }).limit(100)
     : query.gte("starts_at", todayStart).order("starts_at", { ascending: true });
-  const [{ data: bookings }, { count: monthCount }] = await Promise.all([
+  const [{ data: bookings }, { count }] = await Promise.all([
     query.returns<Booking[]>(),
     supabase.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", monthStart),
   ]);
 
+  const monthCount = count ?? 0;
   const limit = PLAN_LIMIT[provider.plan];
-  const quotaReached = limit !== null && (monthCount ?? 0) >= limit;
+  const quotaReached = limit !== null && monthCount >= limit;
+  const when = (b: Booking) => `${formatDateTime(b.starts_at, locale)}–${formatTime(b.ends_at)}`;
 
   return (
-    <main>
-      <h1>預約管理</h1>
+    <>
+      <PageTitle>{t("title")}</PageTitle>
       <Notice code={error} />
-      <p className={quotaReached ? "notice" : "muted"}>
-        本月預約 {monthCount ?? 0} / {limit ?? "無限"} 筆
-        {quotaReached && "：額度已用完，預約頁目前顯示暫停接單。需要升級方案請聯絡我們。"}
-      </p>
 
-      <div className="chips" style={{ margin: "16px 0" }}>
-        <Link className="chip" href="/dashboard" aria-current={!showPast}>
-          今天之後
-        </Link>
-        <Link className="chip" href="/dashboard?view=past" aria-current={showPast}>
-          過去
-        </Link>
-      </div>
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Typography variant="body2" sx={{ fontWeight: 600, mb: limit === null ? 0 : 1 }}>
+            {limit === null ? t("quotaUnlimited", { count: monthCount }) : t("quota", { count: monthCount, limit })}
+          </Typography>
+          {limit !== null && (
+            <LinearProgress
+              variant="determinate"
+              value={Math.min(100, (monthCount / limit) * 100)}
+              color={quotaReached ? "error" : "primary"}
+              sx={{ height: 8, borderRadius: 4 }}
+            />
+          )}
+          {quotaReached && (
+            <Alert severity="warning" sx={{ mt: 2 }}>
+              {t("quotaReached")}
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+        <Chip
+          component={Link}
+          href="/dashboard"
+          clickable
+          label={t("upcoming")}
+          color={showPast ? "default" : "primary"}
+          variant={showPast ? "outlined" : "filled"}
+        />
+        <Chip
+          component={Link}
+          href="/dashboard?view=past"
+          clickable
+          label={t("past")}
+          color={showPast ? "primary" : "default"}
+          variant={showPast ? "filled" : "outlined"}
+        />
+      </Stack>
 
       {!bookings?.length ? (
-        <p className="muted">目前沒有預約。</p>
+        <Typography color="text.secondary" sx={{ py: 6, textAlign: "center" }}>
+          {t("empty")}
+        </Typography>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>時間</th>
-                <th>服務</th>
-                <th>預約者</th>
-                <th>狀態</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bookings.map((b) => (
-                <tr key={b.id}>
-                  <td>
-                    {formatDateTime(b.starts_at)}–{formatTime(b.ends_at)}
-                  </td>
-                  <td>
-                    {b.service_name}
-                    {b.amount_due > 0 && <div className="muted">應付 NT${b.amount_due}</div>}
-                  </td>
-                  <td>
-                    {b.customer_name}
-                    <div className="muted">{b.customer_phone}</div>
-                    <div className="muted">{b.customer_email}</div>
-                  </td>
-                  <td>
-                    <span className="badge">{STATUS_LABEL[b.status]}</span>
-                    {b.transfer_last5 && <div className="muted">末五碼 {b.transfer_last5}</div>}
-                    {b.status === "pending_payment" && b.payment_due_at && (
-                      <div className="muted">期限 {formatDateTime(b.payment_due_at)}</div>
-                    )}
-                    {b.cancel_reason && <div className="muted">{CANCEL_REASON_LABEL[b.cancel_reason]}</div>}
-                  </td>
-                  <td>
-                    <div className="row">
-                      {BUTTONS[b.status]?.map((btn) => (
-                        <form key={btn.action} action={updateBookingStatus}>
-                          <input type="hidden" name="id" value={b.id} />
-                          <input type="hidden" name="action" value={btn.action} />
-                          <button type="submit" className={btn.danger ? "danger" : "secondary"}>
-                            {btn.label}
-                          </button>
-                        </form>
-                      ))}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          {/* Mobile: cards */}
+          <Stack spacing={1.5} sx={{ display: { xs: "flex", md: "none" } }}>
+            {bookings.map((b) => (
+              <Card key={b.id}>
+                <CardContent>
+                  <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <Box>
+                      <Typography sx={{ fontWeight: 700 }}>{when(b)}</Typography>
+                      <Typography variant="body2">{b.service_name}</Typography>
+                    </Box>
+                    <StatusChip status={b.status} />
+                  </Stack>
+                  <Typography variant="body2" sx={{ mt: 1.5 }}>
+                    {b.customer_name} · {b.customer_phone}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {b.customer_email}
+                  </Typography>
+                  {b.amount_due > 0 && (
+                    <Typography variant="body2" color="text.secondary">
+                      {t("amountDue", { amount: b.amount_due })}
+                    </Typography>
+                  )}
+                  <StatusDetails booking={b} locale={locale} />
+                  <Box sx={{ mt: 1.5 }}>
+                    <BookingActions booking={b} />
+                  </Box>
+                </CardContent>
+              </Card>
+            ))}
+          </Stack>
+
+          {/* Desktop: table */}
+          <TableContainer component={Paper} variant="outlined" sx={{ display: { xs: "none", md: "block" } }}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>{t("colTime")}</TableCell>
+                  <TableCell>{t("colService")}</TableCell>
+                  <TableCell>{t("colCustomer")}</TableCell>
+                  <TableCell>{t("colStatus")}</TableCell>
+                  <TableCell>{t("colActions")}</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {bookings.map((b) => (
+                  <TableRow key={b.id} sx={{ verticalAlign: "top" }}>
+                    <TableCell sx={{ whiteSpace: "nowrap" }}>{when(b)}</TableCell>
+                    <TableCell>
+                      {b.service_name}
+                      {b.amount_due > 0 && (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                          {t("amountDue", { amount: b.amount_due })}
+                        </Typography>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {b.customer_name}
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                        {b.customer_phone}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                        {b.customer_email}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusChip status={b.status} />
+                      <StatusDetails booking={b} locale={locale} />
+                    </TableCell>
+                    <TableCell>
+                      <BookingActions booking={b} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
       )}
-    </main>
+    </>
   );
 }

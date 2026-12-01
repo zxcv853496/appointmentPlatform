@@ -1,13 +1,32 @@
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import Container from "@mui/material/Container";
+import MuiLink from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+import Stepper from "@mui/material/Stepper";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Notice } from "@/components/Notice";
+import { SectionTitle } from "@/components/PageTitle";
+import { SiteHeader } from "@/components/SiteHeader";
 import { computeSlots, type BusinessHours, type Range } from "@/lib/slots";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, formatDateLabel, formatDateTime, formatTime, taipeiDateString } from "@/lib/time";
-import { PAYMENT_MODE_LABEL, type Service } from "@/lib/types";
+import { upfrontAmount, type Service } from "@/lib/types";
 import { createBooking } from "./actions";
 
 const DAYS_AHEAD = 30;
+const STEP_KEYS = ["service", "date", "time", "details"] as const;
 
 type BookingPage = {
   provider: { display_name: string; slug: string; buffer_minutes: number; show_branding: boolean; accepting: boolean };
@@ -33,6 +52,8 @@ export default async function PublicBookingPage({
   const page = data as BookingPage | null;
   if (!page) notFound();
 
+  const t = await getTranslations();
+  const locale = await getLocale();
   const { provider, services } = page;
   const service = services.find((s) => s.id === sp.service);
   const now = new Date();
@@ -55,113 +76,177 @@ export default async function PublicBookingPage({
   const openDates = service ? dates.filter((d) => slotsFor(d).length > 0) : [];
   const slots = date ? slotsFor(date) : [];
   const chosen = slots.find((s) => s.toISOString() === sp.time);
+  const activeStep = !service ? 0 : !date ? 1 : !chosen ? 2 : 3;
 
   const href = (q: Record<string, string | undefined>) =>
     `/${provider.slug}?${new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]))}`;
 
+  const payLabel = (s: Service) =>
+    s.payment_mode === "deposit"
+      ? t("booking.deposit", { amount: upfrontAmount(s) })
+      : s.payment_mode === "full"
+        ? t("booking.full", { amount: upfrontAmount(s) })
+        : null;
+
   return (
-    <main className="container">
-      <h1>{provider.display_name}</h1>
-      <Notice code={sp.error} />
+    <>
+      <SiteHeader />
+      <Container component="main" maxWidth="sm" sx={{ py: { xs: 3, sm: 5 } }}>
+        <Typography variant="h2" component="h1" sx={{ mb: 3 }}>
+          {provider.display_name}
+        </Typography>
+        <Notice code={sp.error} />
 
-      {!provider.accepting ? (
-        <p className="notice">目前暫停接單，請稍後再來看看。</p>
-      ) : (
-        <>
-          <h2>1. 選擇服務</h2>
-          {services.length === 0 && <p className="muted">目前沒有開放預約的服務。</p>}
-          <div className="stack">
-            {services.map((s) => (
-              <Link
-                key={s.id}
-                href={href({ service: s.id })}
-                className="card chip"
-                aria-current={s.id === service?.id}
-                style={{ borderRadius: 12 }}
-              >
-                <strong>{s.name}</strong>
-                <div className="muted">
-                  {s.duration_minutes} 分鐘 · NT${s.price}
-                  {s.payment_mode !== "none" &&
-                    ` · ${PAYMENT_MODE_LABEL[s.payment_mode]} NT$${s.payment_mode === "deposit" ? s.deposit_amount : s.price}`}
-                </div>
-              </Link>
-            ))}
-          </div>
+        {!provider.accepting ? (
+          <Alert severity="info">{t("booking.paused")}</Alert>
+        ) : (
+          <Stack spacing={4}>
+            <Stepper activeStep={activeStep} alternativeLabel>
+              {STEP_KEYS.map((key) => (
+                <Step key={key}>
+                  <StepLabel>{t(`booking.steps.${key}`)}</StepLabel>
+                </Step>
+              ))}
+            </Stepper>
 
-          {service && (
-            <>
-              <h2>2. 選擇日期</h2>
-              {openDates.length === 0 ? (
-                <p className="muted">近 {DAYS_AHEAD} 天沒有可預約的時段。</p>
-              ) : (
-                <div className="chips">
-                  {openDates.map((d) => (
-                    <Link key={d} className="chip" href={href({ service: service.id, date: d })} aria-current={d === date}>
-                      {formatDateLabel(d)}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
+            <Box>
+              <SectionTitle>1. {t("booking.steps.service")}</SectionTitle>
+              {services.length === 0 && <Typography color="text.secondary">{t("booking.noServices")}</Typography>}
+              <Stack spacing={1.5}>
+                {services.map((s) => {
+                  const selected = s.id === service?.id;
+                  return (
+                    <Card
+                      key={s.id}
+                      sx={{
+                        borderColor: selected ? "primary.main" : undefined,
+                        borderWidth: selected ? 2 : 1,
+                        bgcolor: selected ? "#fdf1f5" : undefined,
+                      }}
+                    >
+                      <CardActionArea component={Link} href={href({ service: s.id })} scroll={false}>
+                        <CardContent>
+                          <Typography sx={{ fontWeight: 700 }}>{s.name}</Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {t("common.minutes", { count: s.duration_minutes })} ·{" "}
+                            {t("common.price", { amount: s.price })}
+                            {payLabel(s) && ` · ${payLabel(s)}`}
+                          </Typography>
+                        </CardContent>
+                      </CardActionArea>
+                    </Card>
+                  );
+                })}
+              </Stack>
+            </Box>
 
-          {service && date && (
-            <>
-              <h2>3. 選擇時段</h2>
-              <div className="chips">
-                {slots.map((s) => (
-                  <Link
-                    key={s.toISOString()}
-                    className="chip"
-                    href={href({ service: service.id, date, time: s.toISOString() })}
-                    aria-current={s.getTime() === chosen?.getTime()}
-                  >
-                    {formatTime(s)}
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
+            {service && (
+              <Box>
+                <SectionTitle>2. {t("booking.steps.date")}</SectionTitle>
+                {openDates.length === 0 ? (
+                  <Typography color="text.secondary">{t("booking.noDates", { days: DAYS_AHEAD })}</Typography>
+                ) : (
+                  <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: "wrap" }}>
+                    {openDates.map((d) => (
+                      <Chip
+                        key={d}
+                        component={Link}
+                        href={href({ service: service.id, date: d })}
+                        scroll={false}
+                        clickable
+                        label={formatDateLabel(d, locale)}
+                        color={d === date ? "primary" : "default"}
+                        variant={d === date ? "filled" : "outlined"}
+                      />
+                    ))}
+                  </Stack>
+                )}
+              </Box>
+            )}
 
-          {service && chosen && (
-            <>
-              <h2>4. 填寫資料</h2>
-              <form action={createBooking} className="stack card">
-                <p>
-                  <strong>{service.name}</strong> · {formatDateTime(chosen)}
-                </p>
-                <input type="hidden" name="slug" value={provider.slug} />
-                <input type="hidden" name="service_id" value={service.id} />
-                <input type="hidden" name="starts_at" value={chosen.toISOString()} />
-                <input type="hidden" name="date" value={date} />
-                <label>
-                  姓名
-                  <input name="name" required maxLength={50} autoComplete="name" />
-                </label>
-                <label>
-                  手機
-                  <input
-                    name="phone"
-                    required
-                    inputMode="tel"
-                    pattern="09[0-9]{8}"
-                    title="請輸入 09 開頭的 10 碼手機號碼"
-                    autoComplete="tel"
-                  />
-                </label>
-                <label>
-                  Email（接收預約通知）
-                  <input name="email" type="email" required autoComplete="email" />
-                </label>
-                <button type="submit">送出預約</button>
-              </form>
-            </>
-          )}
-        </>
-      )}
+            {service && date && (
+              <Box>
+                <SectionTitle>3. {t("booking.steps.time")}</SectionTitle>
+                <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: "wrap" }}>
+                  {slots.map((s) => {
+                    const selected = s.getTime() === chosen?.getTime();
+                    return (
+                      <Chip
+                        key={s.toISOString()}
+                        component={Link}
+                        href={href({ service: service.id, date, time: s.toISOString() })}
+                        scroll={false}
+                        clickable
+                        label={formatTime(s)}
+                        color={selected ? "primary" : "default"}
+                        variant={selected ? "filled" : "outlined"}
+                        sx={{ minWidth: 72 }}
+                      />
+                    );
+                  })}
+                </Stack>
+              </Box>
+            )}
 
-      {provider.show_branding && <p className="footer-brand">使用 預約連結 建立你的預約頁</p>}
-    </main>
+            {service && chosen && (
+              <Box>
+                <SectionTitle>4. {t("booking.steps.details")}</SectionTitle>
+                <Card>
+                  <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                    <Alert severity="info" icon={false} sx={{ mb: 2.5 }}>
+                      <strong>{service.name}</strong> · {formatDateTime(chosen, locale)}
+                      {payLabel(service) && ` · ${payLabel(service)}`}
+                    </Alert>
+                    <Stack component="form" action={createBooking} spacing={2}>
+                      <input type="hidden" name="slug" value={provider.slug} />
+                      <input type="hidden" name="service_id" value={service.id} />
+                      <input type="hidden" name="starts_at" value={chosen.toISOString()} />
+                      <input type="hidden" name="date" value={date} />
+                      <TextField
+                        name="name"
+                        label={t("booking.name")}
+                        required
+                        autoComplete="name"
+                        slotProps={{ htmlInput: { maxLength: 50 } }}
+                      />
+                      <TextField
+                        name="phone"
+                        label={t("booking.phone")}
+                        required
+                        autoComplete="tel"
+                        helperText={t("booking.phoneHelp")}
+                        placeholder="0912345678"
+                        slotProps={{
+                          htmlInput: { inputMode: "tel", pattern: "09[0-9]{8}", title: t("booking.phoneHelp") },
+                        }}
+                      />
+                      <TextField
+                        name="email"
+                        type="email"
+                        label={t("booking.email")}
+                        required
+                        autoComplete="email"
+                        helperText={t("booking.emailHelp")}
+                      />
+                      <Button type="submit" variant="contained" size="large">
+                        {t("booking.submit")}
+                      </Button>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              </Box>
+            )}
+          </Stack>
+        )}
+
+        {provider.show_branding && (
+          <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center", mt: 6 }}>
+            <MuiLink component={Link} href="/" color="inherit">
+              {t("brand.poweredBy", { name: t("brand.name") })}
+            </MuiLink>
+          </Typography>
+        )}
+      </Container>
+    </>
   );
 }
