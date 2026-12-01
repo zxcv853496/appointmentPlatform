@@ -38,7 +38,16 @@ npm run dev
 | `/b/{token}` | 預約者專屬頁（付款資訊、回報末五碼、自行取消） |
 | `/api/cron/expire` | 逾期未付款自動取消，需 `Authorization: Bearer $CRON_SECRET` |
 
+## 介面與多語系
+
+- UI 使用 MUI，主題設定在 `src/theme.ts`。
+- 多語系使用 next-intl，翻譯檔在 `messages/zh-TW.json`、`messages/en.json`（測試會檢查兩邊 key 一致）。
+- 網址不帶語系前綴；語系依序取 `NEXT_LOCALE` cookie → 瀏覽器首選語言為英文時用英文 → 繁體中文。
+- 工作者切換語系時會寫入 `providers.locale`，預約者下單時的語系寫入 `bookings.locale`，供之後寄信使用。
+
 ## 資料庫重點
+
+- 首頁候補名單寫入 `waitlist`（只能透過 `join_waitlist`，同一 Email 只保留一筆），從 Supabase 後台查看。
 
 - `bookings_no_overlap` exclusion constraint 在資料庫層防止重複預約（含緩衝時間）。
 - 預約者沒有帳號：anon 角色不能直接讀寫資料表，只能呼叫 `get_booking_page`、`create_booking`、`get_booking_by_token`、`report_transfer`、`cancel_booking_by_customer`。

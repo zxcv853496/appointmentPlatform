@@ -55,6 +55,7 @@ describe("computeSlots", () => {
 
 describe("formatDateTime", () => {
   it("formats in Asia/Taipei", () => {
-    expect(formatDateTime("2026-12-07T02:30:00Z")).toBe("12/7（一） 10:30");
+    expect(formatDateTime("2026-12-07T02:30:00Z", "zh-TW")).toBe("12/7（一） 10:30");
+    expect(formatDateTime("2026-12-07T02:30:00Z", "en")).toBe("Mon, Dec 7, 10:30");
   });
 });

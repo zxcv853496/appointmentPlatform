@@ -1,0 +1,339 @@
+{
+  "brand": {
+    "name": "Booking Manager",
+    "tagline": "Set up your booking page in 3 minutes. Deposits that stop no-shows.",
+    "poweredBy": "Create your own booking page with {name}"
+  },
+  "common": {
+    "login": "Log in",
+    "signup": "Sign up free",
+    "logout": "Log out",
+    "save": "Save",
+    "delete": "Delete",
+    "language": "Language",
+    "minutes": "{count} min",
+    "price": "NT${amount, number}"
+  },
+  "notices": {
+    "provider_not_found": "This booking page doesn't exist.",
+    "quota_reached": "Bookings are paused for now. Please try again later.",
+    "service_not_found": "This service is no longer available. Please choose another.",
+    "slot_in_past": "This time has already passed. Please choose another.",
+    "outside_business_hours": "This time is outside business hours.",
+    "time_off": "The studio is closed at this time.",
+    "slot_taken": "Someone just booked this time. Please choose another.",
+    "invalid_last5": "Please enter the last 5 digits of your transfer.",
+    "not_reportable": "This booking doesn't need a transfer report right now.",
+    "not_cancellable": "The self-cancellation deadline has passed. Please contact the studio directly.",
+    "invalid_input": "Some details are invalid. Please check and try again.",
+    "slug_taken": "This URL is already taken.",
+    "login_failed": "Incorrect email or password.",
+    "signup_failed": "Sign-up failed. Please try again later.",
+    "check_email": "We sent you a confirmation email. Click the link in it to finish signing up.",
+    "saved": "Saved.",
+    "waitlist_ok": "Got it, thank you! We'll email you when the beta opens.",
+    "unknown": "Something went wrong. Please try again later."
+  },
+  "status": {
+    "pending_payment": "Awaiting payment",
+    "payment_reported": "Transfer reported",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "no_show": "No-show",
+    "cancelled": "Cancelled"
+  },
+  "cancelReason": {
+    "auto": "Auto-cancelled: unpaid",
+    "customer": "Cancelled by customer",
+    "provider": "Cancelled by you"
+  },
+  "paymentMode": {
+    "none": "No payment",
+    "deposit": "Deposit",
+    "full": "Full payment"
+  },
+  "nav": {
+    "bookings": "Bookings",
+    "services": "Services",
+    "settings": "Settings",
+    "publicPage": "My booking page"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "For solo pros who take bookings on Instagram",
+      "title": "Your booking page in 3 minutes.\nDeposits that stop no-shows.",
+      "subtitle": "Put your booking link in your IG bio. Clients pick a time and pay a deposit without signing up. No more back-and-forth DMs.",
+      "ctaPrimary": "Get started free",
+      "ctaSecondary": "Join the waitlist",
+      "note": "Everything is free during the beta"
+    },
+    "mockup": {
+      "studio": "Amy Nail Studio",
+      "service1": "Gel manicure",
+      "service2": "Removal + care",
+      "pickTime": "Available on Mon, Dec 8",
+      "deposit": "Deposit NT$300",
+      "book": "Book this time"
+    },
+    "pains": {
+      "title": "Sound familiar?",
+      "noShow": {
+        "title": "Clients who don't show up",
+        "body": "That empty slot can't go to anyone else, and you eat the loss."
+      },
+      "dm": {
+        "title": "Endless DMs to find a time",
+        "body": "Every booking takes several rounds of messages, and you have to track which slots are taken."
+      },
+      "deposit": {
+        "title": "Chasing deposits",
+        "body": "Who paid and who didn't? You end up scrolling through chats and bank records."
+      }
+    },
+    "steps": {
+      "title": "Start taking bookings in 3 steps",
+      "s1": {
+        "title": "Add services and hours",
+        "body": "Enter your services, durations, prices and deposits, then set your weekly hours."
+      },
+      "s2": {
+        "title": "Put the link in your IG bio",
+        "body": "You get your own booking link. Add it to your bio or stories and you're live."
+      },
+      "s3": {
+        "title": "Confirm payments in one tap",
+        "body": "Clients report the last 5 digits of their transfer. You confirm it from your dashboard."
+      }
+    },
+    "features": {
+      "title": "Everything you need to take bookings",
+      "slots": {
+        "title": "Smart time slots",
+        "body": "Only truly open slots are shown, based on service length, hours, time off and buffers."
+      },
+      "noDouble": {
+        "title": "No double bookings",
+        "body": "Each slot can be booked once, even if two clients book at the same moment."
+      },
+      "autoCancel": {
+        "title": "Auto-cancel unpaid bookings",
+        "body": "Bookings without a deposit by the deadline are cancelled and the slot is freed."
+      },
+      "noSignup": {
+        "title": "No sign-up for clients",
+        "body": "Clients book with name, phone and email, and get a private link to view or cancel."
+      },
+      "email": {
+        "title": "Email notifications",
+        "body": "Confirmations, payment reminders and day-before reminders for both sides."
+      },
+      "noFee": {
+        "title": "No commission",
+        "body": "Deposits go straight to your bank account. We never touch your money."
+      }
+    },
+    "pricing": {
+      "title": "Plans and pricing",
+      "subtitle": "Every plan has the same features. Only the monthly booking limit differs.",
+      "perMonth": "/ month",
+      "quota": "{count} bookings per month",
+      "unlimitedQuota": "Unlimited bookings",
+      "allFeatures": "All booking features",
+      "csv": "CSV export",
+      "branding": "Branding shown on your page",
+      "noBranding": "No branding",
+      "popular": "Most popular",
+      "free": "Free",
+      "lite": "Lite",
+      "standard": "Standard",
+      "unlimited": "Unlimited",
+      "note": "All plans are free during the beta."
+    },
+    "earlyBird": {
+      "badge": "Early bird",
+      "title": "First 50 users: Standard plan for NT$99 / month",
+      "body": "Prepay your first month to get the Standard plan (90 bookings per month) at the early-bird price, locked in for 12 months.",
+      "cta": "I'm interested"
+    },
+    "faq": {
+      "title": "FAQ",
+      "q1": {
+        "q": "Do my clients need an account?",
+        "a": "No. Clients book with their name, phone and email, then use a private link to view, report a transfer or cancel."
+      },
+      "q2": {
+        "q": "Do you collect payments for me?",
+        "a": "No. Clients transfer deposits directly to your bank account. We never handle money and take no commission."
+      },
+      "q3": {
+        "q": "What if a client doesn't pay the deposit?",
+        "a": "You set a payment deadline (24 hours by default). If there's no payment or transfer report by then, the booking is cancelled and the slot is freed."
+      },
+      "q4": {
+        "q": "Can clients reschedule?",
+        "a": "Not yet. Clients can cancel before your cancellation deadline and book again."
+      },
+      "q5": {
+        "q": "What happens when I hit my monthly limit?",
+        "a": "Your page pauses new bookings for the rest of the month. Your limit resets automatically next month."
+      }
+    },
+    "waitlist": {
+      "title": "Join the waitlist",
+      "subtitle": "Be the first to know when the beta opens.",
+      "email": "Email",
+      "ig": "Instagram handle (optional)",
+      "occupation": "What do you do?",
+      "occupations": {
+        "nail": "Nails",
+        "lash": "Lashes",
+        "photo": "Photography",
+        "tutor": "Tutor / coach",
+        "other": "Other"
+      },
+      "earlyBird": "I'm interested in the early-bird offer (Standard plan at NT$99 / month, locked for 12 months)",
+      "submit": "Join the waitlist"
+    },
+    "cta": {
+      "title": "Put your booking link on IG today",
+      "body": "Sign up in a minute, add your services and start taking bookings.",
+      "button": "Get started free"
+    }
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "loginSubtitle": "Manage your bookings and services.",
+    "signupTitle": "Sign up free",
+    "signupSubtitle": "Pick your booking URL after signing up and start taking bookings.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "Password (at least 8 characters)",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?"
+  },
+  "onboarding": {
+    "title": "Set up your booking link",
+    "subtitle": "Clients book through this URL. Your IG handle works well.",
+    "displayName": "Display name (booking page title)",
+    "displayNamePlaceholder": "Amy Nail Studio",
+    "slug": "Booking URL",
+    "slugHelp": "3–32 characters: lowercase letters, numbers and hyphens, not starting or ending with a hyphen",
+    "note": "You can change it later in Settings, but the old link will stop working.",
+    "submit": "Create"
+  },
+  "bookings": {
+    "title": "Bookings",
+    "quota": "{count} / {limit} bookings this month",
+    "quotaUnlimited": "{count} bookings this month",
+    "quotaReached": "You've used this month's limit, so your booking page is paused. Contact us to upgrade.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "empty": "No bookings yet.",
+    "colTime": "Time",
+    "colService": "Service",
+    "colCustomer": "Client",
+    "colStatus": "Status",
+    "colActions": "Actions",
+    "amountDue": "Due NT${amount, number}",
+    "last5": "Last 5 digits {value}",
+    "paymentDue": "Pay by {time}",
+    "actions": {
+      "confirm_payment": "Confirm payment",
+      "complete": "Completed",
+      "no_show": "No-show",
+      "cancel": "Cancel"
+    }
+  },
+  "services": {
+    "title": "Services",
+    "empty": "No services yet. Add your first one.",
+    "inactive": "Hidden",
+    "deactivate": "Hide",
+    "activate": "Show",
+    "addTitle": "Add a service",
+    "name": "Name",
+    "namePlaceholder": "Gel manicure",
+    "duration": "Duration (minutes)",
+    "price": "Price (NT$)",
+    "paymentMode": "Payment",
+    "deposit": "Deposit amount",
+    "depositHelp": "Required when payment is Deposit",
+    "add": "Add"
+  },
+  "settings": {
+    "title": "Settings",
+    "profileTitle": "Profile",
+    "displayName": "Display name",
+    "slug": "Booking URL",
+    "rulesTitle": "Booking rules",
+    "buffer": "Buffer between services (minutes)",
+    "paymentDeadline": "Payment deadline (hours after booking)",
+    "cancelDeadline": "Self-cancel until (hours before start)",
+    "bankTitle": "Bank account",
+    "bankHelp": "Only shown to clients who need to pay.",
+    "bankName": "Bank",
+    "bankNamePlaceholder": "822 CTBC Bank",
+    "bankAccount": "Account number",
+    "accountHolder": "Account holder",
+    "hoursTitle": "Business hours",
+    "hoursHelp": "Unchecked days are closed.",
+    "saveHours": "Save hours",
+    "weekdays": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    },
+    "timeOffTitle": "Time off",
+    "timeOffEmpty": "No upcoming time off.",
+    "from": "Start date",
+    "to": "End date (inclusive)",
+    "note": "Note",
+    "notePlaceholder": "Lunar New Year",
+    "addTimeOff": "Add time off"
+  },
+  "booking": {
+    "steps": {
+      "service": "Service",
+      "date": "Date",
+      "time": "Time",
+      "details": "Your details"
+    },
+    "noServices": "No services are open for booking right now.",
+    "noDates": "No available times in the next {days} days.",
+    "paused": "Bookings are paused for now. Please check back later.",
+    "deposit": "Deposit NT${amount, number}",
+    "full": "Full payment NT${amount, number}",
+    "name": "Name",
+    "phone": "Mobile",
+    "phoneHelp": "A 10-digit Taiwan mobile number starting with 09",
+    "email": "Email",
+    "emailHelp": "Booking updates are sent here",
+    "submit": "Book now"
+  },
+  "customer": {
+    "title": "Your booking",
+    "bookmark": "Bookmark this page. You can use it to view your booking, report your transfer or cancel.",
+    "paymentTitle": "Payment",
+    "payAmount": "Please transfer NT${amount, number}",
+    "payDeadline": "Pay by {time}",
+    "autoCancelWarning": "Unpaid bookings are cancelled automatically after the deadline.",
+    "noBank": "The studio hasn't added bank details yet. Please contact them directly.",
+    "bankName": "Bank",
+    "bankAccount": "Account number",
+    "accountHolder": "Account holder",
+    "reportTitle": "Report your transfer (optional)",
+    "reportLabel": "Last 5 digits of your transfer",
+    "report": "Report",
+    "update": "Update",
+    "reported": "Reported. Waiting for the studio to confirm.",
+    "cancelTitle": "Cancel booking",
+    "cancelUntil": "You can cancel until {time}. Ask the studio about refunding any deposit.",
+    "cancelButton": "Cancel this booking",
+    "cancelClosed": "The self-cancellation deadline has passed. Please contact the studio to cancel.",
+    "bookAgain": "Book again"
+  }
+}

@@ -1,11 +1,15 @@
-import { messageFor } from "@/lib/messages";
+import Alert from "@mui/material/Alert";
+import { getTranslations } from "next-intl/server";
+import { toNoticeCode } from "@/lib/messages";
 
-export function Notice({ code, ok }: { code?: string; ok?: boolean }) {
-  const text = messageFor(code);
-  if (!text) return null;
+/** Shows the ?error= / ?notice= code from the URL as an Alert. */
+export async function Notice({ code, ok }: { code?: string; ok?: boolean }) {
+  const key = toNoticeCode(code);
+  if (!key) return null;
+  const t = await getTranslations("notices");
   return (
-    <p className={ok ? "notice notice-ok" : "notice"} role={ok ? "status" : "alert"}>
-      {text}
-    </p>
+    <Alert severity={ok ? "success" : "error"} sx={{ mb: 2 }}>
+      {t(key)}
+    </Alert>
   );
 }

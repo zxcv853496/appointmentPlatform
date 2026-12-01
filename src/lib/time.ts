@@ -1,6 +1,11 @@
+import type { AppLocale } from "@/i18n/config";
+
 // Asia/Taipei has no DST, so a fixed +08:00 offset is exact.
+// Every locale shows Taipei time.
 const TAIPEI_OFFSET_MS = 8 * 60 * 60 * 1000;
-const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+const ZH_WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+const EN_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "YYYY-MM-DD" of the given instant in Taipei. */
 export function taipeiDateString(instant: Date): string {
@@ -30,10 +35,13 @@ export function addDays(dateString: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "12/8（一）" */
-export function formatDateLabel(dateString: string): string {
+/** zh-TW "12/8（一）", en "Mon, Dec 8". */
+export function formatDateLabel(dateString: string, locale: AppLocale = "zh-TW"): string {
   const [, m, d] = dateString.split("-").map(Number);
-  return `${m}/${d}（${WEEKDAYS[weekdayOf(dateString)]}）`;
+  const weekday = weekdayOf(dateString);
+  return locale === "en"
+    ? `${EN_WEEKDAYS[weekday]}, ${EN_MONTHS[m - 1]} ${d}`
+    : `${m}/${d}（${ZH_WEEKDAYS[weekday]}）`;
 }
 
 /** "10:30" in Taipei. */
@@ -41,8 +49,9 @@ export function formatTime(instant: Date | string): string {
   return new Date(new Date(instant).getTime() + TAIPEI_OFFSET_MS).toISOString().slice(11, 16);
 }
 
-/** "12/8（一）10:30" in Taipei. */
-export function formatDateTime(instant: Date | string): string {
+/** zh-TW "12/8（一） 10:30", en "Mon, Dec 8, 10:30", in Taipei. */
+export function formatDateTime(instant: Date | string, locale: AppLocale = "zh-TW"): string {
   const date = new Date(instant);
-  return `${formatDateLabel(taipeiDateString(date))} ${formatTime(date)}`;
+  const label = formatDateLabel(taipeiDateString(date), locale);
+  return locale === "en" ? `${label}, ${formatTime(date)}` : `${label} ${formatTime(date)}`;
 }

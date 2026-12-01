@@ -1,3 +1,9 @@
+import type { AppLocale } from "@/i18n/config";
+
+// Display text for these values lives in messages/*.json
+// (status, cancelReason, paymentMode, home.pricing).
+
+export type Plan = "free" | "lite" | "standard" | "unlimited";
 export type PaymentMode = "none" | "deposit" | "full";
 export type BookingStatus =
   | "pending_payment"
@@ -12,7 +18,8 @@ export type Provider = {
   id: string;
   slug: string;
   display_name: string;
-  plan: "free" | "lite" | "standard" | "unlimited";
+  plan: Plan;
+  locale: AppLocale;
   payment_deadline_hours: number;
   cancel_deadline_hours: number;
   buffer_minutes: number;
@@ -46,30 +53,22 @@ export type Booking = {
   payment_due_at: string | null;
 };
 
-export const STATUS_LABEL: Record<BookingStatus, string> = {
-  pending_payment: "待付款",
-  payment_reported: "已回報末五碼",
-  confirmed: "已確認",
-  completed: "已完成",
-  no_show: "放鳥",
-  cancelled: "已取消",
-};
+export const PLANS: Plan[] = ["free", "lite", "standard", "unlimited"];
 
-export const CANCEL_REASON_LABEL: Record<CancelReason, string> = {
-  auto: "逾期未付款自動取消",
-  customer: "預約者取消",
-  provider: "工作者取消",
-};
-
-export const PAYMENT_MODE_LABEL: Record<PaymentMode, string> = {
-  none: "不收",
-  deposit: "收訂金",
-  full: "收全額",
-};
-
-export const PLAN_LIMIT: Record<Provider["plan"], number | null> = {
+/** Monthly booking limit per plan (SPEC 2); mirrors plan_monthly_limit() in SQL. */
+export const PLAN_LIMIT: Record<Plan, number | null> = {
   free: 10,
   lite: 30,
   standard: 90,
   unlimited: null,
 };
+
+/** Monthly price in NT$ (SPEC 2). */
+export const PLAN_PRICE: Record<Plan, number> = { free: 0, lite: 60, standard: 150, unlimited: 299 };
+
+/** Amount a customer pays up front for a service. */
+export function upfrontAmount(s: Pick<Service, "payment_mode" | "price" | "deposit_amount">): number {
+  if (s.payment_mode === "deposit") return s.deposit_amount ?? 0;
+  if (s.payment_mode === "full") return s.price;
+  return 0;
+}

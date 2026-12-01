@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { codeFromError } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,6 +17,8 @@ export async function createBooking(formData: FormData) {
     p_customer_name: get("name"),
     p_customer_phone: get("phone").replace(/[\s-]/g, ""),
     p_customer_email: get("email"),
+    // Remember the customer's language for future emails.
+    p_locale: await getLocale(),
   });
 
   if (error || !token) {

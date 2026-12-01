@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Providers } from "@/components/Providers";
 
-export const metadata: Metadata = {
-  title: "預約連結",
-  description: "3 分鐘開好預約頁，訂金防放鳥。",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("brand");
+  return { title: t("name"), description: t("tagline") };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
   return (
-    <html lang="zh-Hant-TW">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body>
+        <Providers>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </Providers>
+      </body>
     </html>
   );
 }

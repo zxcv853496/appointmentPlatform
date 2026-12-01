@@ -1,0 +1,339 @@
+{
+  "brand": {
+    "name": "預約管理",
+    "tagline": "3 分鐘開好預約頁，訂金防放鳥。",
+    "poweredBy": "使用「{name}」建立你的預約頁"
+  },
+  "common": {
+    "login": "登入",
+    "signup": "免費註冊",
+    "logout": "登出",
+    "save": "儲存",
+    "delete": "刪除",
+    "language": "語言",
+    "minutes": "{count} 分鐘",
+    "price": "NT${amount, number}"
+  },
+  "notices": {
+    "provider_not_found": "找不到這個預約頁。",
+    "quota_reached": "目前暫停接單，請稍後再試。",
+    "service_not_found": "這個服務已下架，請重新選擇。",
+    "slot_in_past": "這個時段已經過了，請重新選擇。",
+    "outside_business_hours": "這個時段不在營業時間內。",
+    "time_off": "這個時段店家休假。",
+    "slot_taken": "這個時段剛被預約走了，請選其他時段。",
+    "invalid_last5": "末五碼請輸入 5 位數字。",
+    "not_reportable": "這筆預約目前不需要回報末五碼。",
+    "not_cancellable": "已超過可自行取消的期限，請直接聯絡店家。",
+    "invalid_input": "資料格式不正確，請檢查後再送出。",
+    "slug_taken": "這個網址已經有人使用。",
+    "login_failed": "Email 或密碼錯誤。",
+    "signup_failed": "註冊失敗，請稍後再試。",
+    "check_email": "確認信已寄出，請到信箱點連結完成註冊。",
+    "saved": "已儲存。",
+    "waitlist_ok": "已收到，謝謝！開放試用時會寄信通知你。",
+    "unknown": "發生錯誤，請稍後再試。"
+  },
+  "status": {
+    "pending_payment": "待付款",
+    "payment_reported": "已回報末五碼",
+    "confirmed": "已確認",
+    "completed": "已完成",
+    "no_show": "放鳥",
+    "cancelled": "已取消"
+  },
+  "cancelReason": {
+    "auto": "逾期未付款自動取消",
+    "customer": "預約者取消",
+    "provider": "工作者取消"
+  },
+  "paymentMode": {
+    "none": "不收",
+    "deposit": "收訂金",
+    "full": "收全額"
+  },
+  "nav": {
+    "bookings": "預約",
+    "services": "服務項目",
+    "settings": "設定",
+    "publicPage": "我的預約頁"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "給靠 IG 接單的個人工作者",
+      "title": "3 分鐘開好預約頁\n訂金防放鳥",
+      "subtitle": "把預約連結貼在 IG 簡介，客人免註冊就能挑時段、轉帳付訂金。不用再私訊來回喬時間。",
+      "ctaPrimary": "免費開始",
+      "ctaSecondary": "加入候補名單",
+      "note": "測試期間所有功能免費"
+    },
+    "mockup": {
+      "studio": "Amy 美甲工作室",
+      "service1": "手部單色凝膠",
+      "service2": "卸甲＋保養",
+      "pickTime": "12/8（一）可預約時段",
+      "deposit": "訂金 NT$300",
+      "book": "預約這個時段"
+    },
+    "pains": {
+      "title": "接單的麻煩，你一定遇過",
+      "noShow": {
+        "title": "客人說好要來卻放鳥",
+        "body": "空出來的時段沒辦法再接別人，損失只能自己吞。"
+      },
+      "dm": {
+        "title": "私訊來回喬時間",
+        "body": "一個預約要問好幾輪，還要自己記哪天哪個時段已經被約走。"
+      },
+      "deposit": {
+        "title": "訂金很難追",
+        "body": "誰轉了、誰還沒轉，要一筆筆翻對話和帳戶紀錄。"
+      }
+    },
+    "steps": {
+      "title": "三步驟開始接單",
+      "s1": {
+        "title": "設定服務與營業時間",
+        "body": "填好服務項目、時長、價錢與訂金，再設定每週營業時間。"
+      },
+      "s2": {
+        "title": "把連結貼到 IG 簡介",
+        "body": "你會拿到一個專屬預約連結，貼在 IG 簡介或限動就能用。"
+      },
+      "s3": {
+        "title": "在後台確認收款",
+        "body": "客人轉帳後回報末五碼，你在後台按一下就完成確認。"
+      }
+    },
+    "features": {
+      "title": "接單需要的都在這裡",
+      "slots": {
+        "title": "自動切好時段",
+        "body": "依服務時長、營業時間、休假與緩衝時間，只顯示真的能約的時段。"
+      },
+      "noDouble": {
+        "title": "不會重複預約",
+        "body": "同一個時段只能被約一次，兩個客人同時下單也不會撞期。"
+      },
+      "autoCancel": {
+        "title": "逾期自動取消",
+        "body": "期限內沒付訂金就自動取消並釋出時段，不用自己追。"
+      },
+      "noSignup": {
+        "title": "客人免註冊",
+        "body": "填姓名、手機、Email 就能預約，拿到專屬連結查看與取消。"
+      },
+      "email": {
+        "title": "Email 通知",
+        "body": "預約成功、付款提醒、前一天提醒，雙方都會收到通知。"
+      },
+      "noFee": {
+        "title": "平台不抽成",
+        "body": "訂金直接轉進你的帳戶，平台不經手任何款項。"
+      }
+    },
+    "pricing": {
+      "title": "方案與價格",
+      "subtitle": "每個方案功能都一樣，只差每月可接的預約數。",
+      "perMonth": "/ 月",
+      "quota": "每月 {count} 筆預約",
+      "unlimitedQuota": "預約數無上限",
+      "allFeatures": "所有預約功能",
+      "csv": "CSV 匯出",
+      "branding": "預約頁底部顯示品牌字樣",
+      "noBranding": "隱藏品牌字樣",
+      "popular": "最受歡迎",
+      "free": "免費",
+      "lite": "輕量",
+      "standard": "標準",
+      "unlimited": "無限",
+      "note": "測試期間所有方案免費使用。"
+    },
+    "earlyBird": {
+      "badge": "早鳥限定",
+      "title": "前 50 名：標準方案 NT$99 / 月",
+      "body": "預付第一個月即可用早鳥價使用標準方案（每月 90 筆預約），並鎖價 12 個月。",
+      "cta": "我有興趣"
+    },
+    "faq": {
+      "title": "常見問題",
+      "q1": {
+        "q": "客人需要註冊嗎？",
+        "a": "不用。客人只要填姓名、手機與 Email 就能預約，之後用專屬連結查看、回報轉帳或取消。"
+      },
+      "q2": {
+        "q": "平台會幫我收款嗎？",
+        "a": "不會。訂金由客人直接轉進你設定的帳戶，平台不經手任何款項，也不抽成。"
+      },
+      "q3": {
+        "q": "客人沒付訂金怎麼辦？",
+        "a": "你可以設定付款期限（預設 24 小時）。期限到了還沒付款也沒回報末五碼，系統會自動取消並釋出時段。"
+      },
+      "q4": {
+        "q": "客人可以改期嗎？",
+        "a": "目前沒有改期功能。客人可以在你設定的期限前自行取消，再重新預約。"
+      },
+      "q5": {
+        "q": "預約額度用完會怎樣？",
+        "a": "當月就無法再接新預約，預約頁會顯示暫停接單；下個月額度會自動恢復。"
+      }
+    },
+    "waitlist": {
+      "title": "加入候補名單",
+      "subtitle": "開放試用時第一時間通知你。",
+      "email": "Email",
+      "ig": "IG 帳號（選填）",
+      "occupation": "你的工作",
+      "occupations": {
+        "nail": "美甲",
+        "lash": "美睫",
+        "photo": "攝影",
+        "tutor": "家教 / 教練",
+        "other": "其他"
+      },
+      "earlyBird": "我有興趣參加早鳥預購（標準方案 NT$99 / 月，鎖價 12 個月）",
+      "submit": "加入候補名單"
+    },
+    "cta": {
+      "title": "今天就把預約連結貼上 IG",
+      "body": "註冊只要一分鐘，設定好服務就能開始接單。",
+      "button": "免費開始"
+    }
+  },
+  "auth": {
+    "loginTitle": "登入",
+    "loginSubtitle": "管理你的預約與服務。",
+    "signupTitle": "免費註冊",
+    "signupSubtitle": "註冊後設定預約網址，就能開始接單。",
+    "email": "Email",
+    "password": "密碼",
+    "newPassword": "密碼（至少 8 個字元）",
+    "noAccount": "還沒有帳號？",
+    "hasAccount": "已經有帳號？"
+  },
+  "onboarding": {
+    "title": "設定你的預約連結",
+    "subtitle": "客人會從這個網址預約，建議用你的 IG 帳號名稱。",
+    "displayName": "顯示名稱（預約頁標題）",
+    "displayNamePlaceholder": "Amy 美甲工作室",
+    "slug": "預約網址",
+    "slugHelp": "3–32 個字元，只能用小寫英文、數字、連字號，開頭結尾不能是連字號",
+    "note": "之後可以在設定頁修改，但改了之後舊連結會失效。",
+    "submit": "建立"
+  },
+  "bookings": {
+    "title": "預約管理",
+    "quota": "本月預約 {count} / {limit} 筆",
+    "quotaUnlimited": "本月預約 {count} 筆",
+    "quotaReached": "本月額度已用完，預約頁目前顯示暫停接單。需要升級方案請聯絡我們。",
+    "upcoming": "今天之後",
+    "past": "過去",
+    "empty": "目前沒有預約。",
+    "colTime": "時間",
+    "colService": "服務",
+    "colCustomer": "預約者",
+    "colStatus": "狀態",
+    "colActions": "操作",
+    "amountDue": "應付 NT${amount, number}",
+    "last5": "末五碼 {value}",
+    "paymentDue": "付款期限 {time}",
+    "actions": {
+      "confirm_payment": "確認收款",
+      "complete": "已完成",
+      "no_show": "放鳥",
+      "cancel": "取消"
+    }
+  },
+  "services": {
+    "title": "服務項目",
+    "empty": "還沒有服務項目，先新增一個吧。",
+    "inactive": "已下架",
+    "deactivate": "下架",
+    "activate": "上架",
+    "addTitle": "新增服務",
+    "name": "名稱",
+    "namePlaceholder": "手部單色凝膠",
+    "duration": "時長（分鐘）",
+    "price": "金額（NT$）",
+    "paymentMode": "付款方式",
+    "deposit": "訂金金額",
+    "depositHelp": "付款方式為「收訂金」時填寫",
+    "add": "新增"
+  },
+  "settings": {
+    "title": "設定",
+    "profileTitle": "基本資料",
+    "displayName": "顯示名稱",
+    "slug": "預約網址",
+    "rulesTitle": "預約規則",
+    "buffer": "服務間緩衝（分鐘）",
+    "paymentDeadline": "付款期限（預約後幾小時）",
+    "cancelDeadline": "可自行取消（開始前幾小時）",
+    "bankTitle": "收款帳戶",
+    "bankHelp": "只會顯示給需要付款的預約者。",
+    "bankName": "銀行",
+    "bankNamePlaceholder": "822 中國信託",
+    "bankAccount": "帳號",
+    "accountHolder": "戶名",
+    "hoursTitle": "營業時間",
+    "hoursHelp": "沒勾選的日子為公休。",
+    "saveHours": "儲存營業時間",
+    "weekdays": {
+      "sun": "週日",
+      "mon": "週一",
+      "tue": "週二",
+      "wed": "週三",
+      "thu": "週四",
+      "fri": "週五",
+      "sat": "週六"
+    },
+    "timeOffTitle": "休假",
+    "timeOffEmpty": "目前沒有排定的休假。",
+    "from": "開始日期",
+    "to": "結束日期（含）",
+    "note": "備註",
+    "notePlaceholder": "過年",
+    "addTimeOff": "新增休假"
+  },
+  "booking": {
+    "steps": {
+      "service": "選擇服務",
+      "date": "選擇日期",
+      "time": "選擇時段",
+      "details": "填寫資料"
+    },
+    "noServices": "目前沒有開放預約的服務。",
+    "noDates": "近 {days} 天沒有可預約的時段。",
+    "paused": "目前暫停接單，請稍後再來看看。",
+    "deposit": "訂金 NT${amount, number}",
+    "full": "全額 NT${amount, number}",
+    "name": "姓名",
+    "phone": "手機",
+    "phoneHelp": "請輸入 09 開頭的 10 碼手機號碼",
+    "email": "Email",
+    "emailHelp": "預約通知會寄到這裡",
+    "submit": "送出預約"
+  },
+  "customer": {
+    "title": "預約明細",
+    "bookmark": "請收藏這個頁面，之後可以用它查看預約、回報轉帳或取消。",
+    "paymentTitle": "付款資訊",
+    "payAmount": "請轉帳 NT${amount, number}",
+    "payDeadline": "付款期限：{time}",
+    "autoCancelWarning": "期限內未付款，預約會自動取消。",
+    "noBank": "店家尚未填寫收款帳戶，請直接聯絡店家。",
+    "bankName": "銀行",
+    "bankAccount": "帳號",
+    "accountHolder": "戶名",
+    "reportTitle": "回報轉帳末五碼（選填）",
+    "reportLabel": "轉帳末五碼",
+    "report": "回報",
+    "update": "更新",
+    "reported": "已回報，等待店家確認收款。",
+    "cancelTitle": "取消預約",
+    "cancelUntil": "{time} 前可以自行取消。已付訂金是否退還請與店家聯絡。",
+    "cancelButton": "取消這筆預約",
+    "cancelClosed": "已超過可自行取消的期限，如需取消請直接聯絡店家。",
+    "bookAgain": "再預約一次"
+  }
+}
