@@ -2,6 +2,7 @@ import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import RuleIcon from "@mui/icons-material/Rule";
 import ScheduleIcon from "@mui/icons-material/Schedule";
+import SettingsIcon from "@mui/icons-material/Settings";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -20,7 +21,7 @@ import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { Notice } from "@/components/Notice";
-import { PageTitle } from "@/components/PageTitle";
+import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
 import type { BusinessHours } from "@/lib/slots";
@@ -51,19 +52,9 @@ function timeOffLabel(item: TimeOff, locale: AppLocale) {
 
 function Heading({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle?: string }) {
   return (
-    <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", mb: 2.5 }}>
-      <Box sx={{ color: "primary.main", mt: 0.25 }}>{icon}</Box>
-      <Box>
-        <Typography variant="h4" component="h2">
-          {title}
-        </Typography>
-        {subtitle && (
-          <Typography variant="body2" color="text.secondary">
-            {subtitle}
-          </Typography>
-        )}
-      </Box>
-    </Stack>
+    <SectionTitle icon={icon} subtitle={subtitle}>
+      {title}
+    </SectionTitle>
   );
 }
 
@@ -90,7 +81,7 @@ export default async function SettingsPage({
 
   return (
     <>
-      <PageTitle subtitle={t("settings.subtitle")}>{t("settings.title")}</PageTitle>
+      <PageTitle icon={<SettingsIcon />} subtitle={t("settings.subtitle")}>{t("settings.title")}</PageTitle>
       <Notice code={error} />
       <Notice code={notice} ok />
 
@@ -269,7 +260,7 @@ export default async function SettingsPage({
                   key={item.id}
                   direction="row"
                   spacing={2}
-                  sx={{ alignItems: "center", p: 1.5, borderRadius: 2, bgcolor: "background.default" }}
+                  sx={{ alignItems: "center", p: 1.5, borderRadius: 2, bgcolor: "background.default", border: 1, borderColor: "divider" }}
                 >
                   <Typography sx={{ flex: 1 }}>
                     {timeOffLabel(item, locale)}

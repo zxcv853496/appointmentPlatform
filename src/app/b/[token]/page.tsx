@@ -1,3 +1,4 @@
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import CancelIcon from "@mui/icons-material/Cancel";
 import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import PaymentsIcon from "@mui/icons-material/Payments";
@@ -24,11 +25,13 @@ import { SectionTitle } from "@/components/PageTitle";
 import { SiteHeader } from "@/components/SiteHeader";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime, formatTime } from "@/lib/time";
-import type { BookingStatus, CancelReason } from "@/lib/types";
+import { PriceSummary } from "@/components/PriceSummary";
+import { bookingBreakdown, type BookingStatus, type CancelReason } from "@/lib/types";
 import { cancelByCustomer, reportTransfer } from "./actions";
 
 type BookingDetail = {
   service_name: string;
+  service_price: number | null;
   starts_at: string;
   ends_at: string;
   customer_name: string;
@@ -87,6 +90,7 @@ export default async function CustomerBookingPage({
   const canCancel = active && new Date() <= new Date(b.cancel_deadline);
   const awaitingPayment = b.status === "pending_payment" || b.status === "payment_reported";
   const banner = BANNER[b.status];
+  const price = bookingBreakdown(b);
 
   return (
     <>
@@ -100,7 +104,28 @@ export default async function CustomerBookingPage({
           spacing={1.5}
           sx={{ p: 2.5, mb: 3, borderRadius: 3, bgcolor: banner.bg, color: banner.fg, alignItems: "center" }}
         >
-          <Box sx={{ "& svg": { fontSize: 32 } }}>{banner.icon}</Box>
+          {/* Icon pops in once when the page opens. */}
+          <Box
+            sx={{
+              width: 52,
+              height: 52,
+              flexShrink: 0,
+              borderRadius: "50%",
+              display: "grid",
+              placeItems: "center",
+              bgcolor: "rgba(255, 255, 255, 0.75)",
+              "& svg": { fontSize: 32 },
+              "@keyframes pop": {
+                "0%": { transform: "scale(0.4)", opacity: 0 },
+                "60%": { transform: "scale(1.12)", opacity: 1 },
+                "100%": { transform: "scale(1)" },
+              },
+              animation: "pop .55s cubic-bezier(.2,.8,.3,1.2) both",
+              "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+            }}
+          >
+            {banner.icon}
+          </Box>
           <Box>
             <Typography variant="h4" component="h1" sx={{ color: "inherit" }}>
               {t(`customer.headline.${b.status}`)}
@@ -128,6 +153,11 @@ export default async function CustomerBookingPage({
                       {formatDateTime(b.starts_at, locale)}–{formatTime(b.ends_at)}
                     </Typography>
                   </Stack>
+                  {price && (
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+                      <PriceSummary price={price} />
+                    </Typography>
+                  )}
                 </Box>
                 <StatusChip status={b.status} />
               </Stack>
@@ -151,13 +181,18 @@ export default async function CustomerBookingPage({
                     {t("customer.payDeadline", { time: formatDateTime(b.payment_due_at, locale) })}
                   </Typography>
                 )}
+                {price && price.balance > 0 && (
+                  <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+                    {t("customer.balanceNote", { amount: price.balance })}
+                  </Typography>
+                )}
                 {b.status === "pending_payment" && (
                   <Alert severity="warning" sx={{ mt: 2 }}>
                     {t("customer.autoCancelWarning")}
                   </Alert>
                 )}
 
-                <Box sx={{ mt: 2.5, p: 2, borderRadius: 2, bgcolor: "background.default" }}>
+                <Box sx={{ mt: 2.5, p: 2, borderRadius: 2, bgcolor: "background.default", border: 1, borderColor: "divider" }}>
                   {b.bank?.bank_account ? (
                     <Stack spacing={1}>
                       <Row label={t("customer.bankName")} value={b.bank.bank_name} />
@@ -220,11 +255,21 @@ export default async function CustomerBookingPage({
             </Card>
           )}
 
-          <Box>
-            <Button component={Link} href={`/${b.provider.slug}`}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+            {active && (
+              <Button
+                component="a"
+                href={`/b/${token}/calendar.ics`}
+                variant="contained"
+                startIcon={<CalendarMonthIcon />}
+              >
+                {t("customer.addToCalendar")}
+              </Button>
+            )}
+            <Button component={Link} href={`/${b.provider.slug}`} variant="outlined" color="primary">
               {t("customer.bookAgain")}
             </Button>
-          </Box>
+          </Stack>
         </Stack>
       </Container>
     </>

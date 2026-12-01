@@ -21,15 +21,15 @@ export async function updateBookingStatus(formData: FormData) {
   const id = String(formData.get("id"));
   const action = String(formData.get("action")) as BookingAction;
   const rule = ACTIONS[action];
-  if (!rule) redirect("/dashboard?error=invalid_input");
+  if (!rule) redirect("/dashboard/bookings?error=invalid_input");
 
   const { error } = await supabase
     .from("bookings")
     .update({ status: rule.to, cancel_reason: rule.to === "cancelled" ? "provider" : null })
     .eq("id", id)
     .in("status", rule.from);
-  if (error) redirect(`/dashboard?error=${codeFromError(error)}`);
+  if (error) redirect(`/dashboard/bookings?error=${codeFromError(error)}`);
 
   // TODO(email): notify the customer on confirm_payment / cancel (SPEC 3.3).
-  revalidatePath("/dashboard");
+  revalidatePath("/dashboard", "layout");
 }

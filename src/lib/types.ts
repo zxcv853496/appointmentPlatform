@@ -49,6 +49,8 @@ export type Booking = {
   status: BookingStatus;
   cancel_reason: CancelReason | null;
   amount_due: number;
+  /** Service total at booking time; null only for rows created before it was recorded. */
+  service_price: number | null;
   transfer_last5: string | null;
   payment_due_at: string | null;
 };
@@ -71,4 +73,25 @@ export function upfrontAmount(s: Pick<Service, "payment_mode" | "price" | "depos
   if (s.payment_mode === "deposit") return s.deposit_amount ?? 0;
   if (s.payment_mode === "full") return s.price;
   return 0;
+}
+
+/** Total, amount paid up front and the balance paid at the visit. */
+export type PriceBreakdown = { mode: PaymentMode; total: number; upfront: number; balance: number };
+
+export function priceBreakdown(s: Pick<Service, "payment_mode" | "price" | "deposit_amount">): PriceBreakdown {
+  const upfront = upfrontAmount(s);
+  return { mode: s.payment_mode, total: s.price, upfront, balance: Math.max(0, s.price - upfront) };
+}
+
+/** Same breakdown for a booking, from its amount due and price snapshot. */
+export function bookingBreakdown(b: Pick<Booking, "amount_due" | "service_price">): PriceBreakdown | null {
+  // null for old rows; undefined if the column's migration hasn't been applied yet.
+  if (b.service_price == null) return null;
+  const mode: PaymentMode = b.amount_due === 0 ? "none" : b.amount_due >= b.service_price ? "full" : "deposit";
+  return {
+    mode,
+    total: b.service_price,
+    upfront: b.amount_due,
+    balance: Math.max(0, b.service_price - b.amount_due),
+  };
 }

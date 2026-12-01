@@ -15,7 +15,12 @@
     "price": "NT${amount, number}",
     "goDashboard": "進入後台",
     "copy": "複製",
-    "copied": "已複製"
+    "copied": "已複製",
+    "priceSummary": {
+      "none": "總金額 NT${total, number}（現場付款）",
+      "deposit": "總金額 NT${total, number}・訂金 NT${upfront, number}・現場付尾款 NT${balance, number}",
+      "full": "總金額 NT${total, number}（需全額預付）"
+    }
   },
   "notices": {
     "provider_not_found": "找不到這個預約頁。",
@@ -56,10 +61,12 @@
     "full": "收全額"
   },
   "nav": {
-    "bookings": "預約",
+    "bookings": "預約管理",
     "services": "服務項目",
     "settings": "設定",
-    "publicPage": "我的預約頁"
+    "publicPage": "我的預約頁",
+    "home": "回首頁",
+    "overview": "總覽"
   },
   "home": {
     "hero": {
@@ -250,22 +257,16 @@
       "cancel": "取消"
     },
     "subtitle": "確認收款、標記完成或放鳥，都在這裡處理。",
-    "statToday": "今日預約",
-    "statAwaiting": "待確認收款",
-    "statMonth": "本月預約額度",
     "emptyHint": "把預約連結貼到 IG 簡介，客人預約後會出現在這裡。"
   },
   "services": {
     "title": "服務項目",
     "empty": "還沒有服務項目，先新增一個吧。",
     "inactive": "已下架",
-    "deactivate": "下架",
-    "activate": "上架",
     "addTitle": "新增服務",
     "name": "名稱",
     "namePlaceholder": "手部單色凝膠",
     "duration": "時長（分鐘）",
-    "price": "金額（NT$）",
     "paymentMode": "付款方式",
     "deposit": "訂金金額",
     "add": "新增",
@@ -278,7 +279,28 @@
       "deposit": "客人需在期限內轉帳訂金，逾期自動取消",
       "full": "客人需在期限內轉帳全額，逾期自動取消"
     },
-    "depositHelp": "客人預約後要先轉帳的金額，不能高於服務金額"
+    "depositHelp": "客人預約後先轉帳的金額，不能高於總金額",
+    "total": "總金額",
+    "totalHelp": "這個服務的完整價格，含訂金",
+    "dialogAddTitle": "新增服務",
+    "dialogEditTitle": "編輯服務",
+    "addButton": "新增服務",
+    "cancel": "取消",
+    "delete": "刪除",
+    "deleteConfirmTitle": "刪除「{name}」？",
+    "deleteConfirmBody": "刪除後預約頁不會再顯示這個服務，已成立的預約不受影響。如果只是暫時不接，可以改用下架。",
+    "activeLabel": "上架中",
+    "durationCustom": "自訂",
+    "durationCustomLabel": "自訂時長",
+    "editHint": "點服務卡片可以編輯，右側開關可以上下架。",
+    "toast": {
+      "created": "已新增服務",
+      "updated": "已更新服務",
+      "deleted": "已刪除服務",
+      "shown": "已上架，預約頁會顯示這個服務",
+      "hidden": "已下架，預約頁暫時不顯示這個服務"
+    },
+    "edit": "編輯"
   },
   "settings": {
     "title": "設定",
@@ -355,9 +377,24 @@
     "summaryTitle": "預約內容",
     "summaryEmpty": "選擇服務與時段後，會在這裡顯示預約內容。",
     "duration": "時長",
-    "priceLabel": "服務金額",
+    "priceLabel": "總金額",
     "payNow": "需先轉帳",
-    "payNone": "不需預付"
+    "payNone": "不需預付",
+    "balanceLabel": "現場付尾款",
+    "chips": {
+      "todayHours": "今日營業 {start}–{end}",
+      "todayClosed": "今日公休",
+      "noSignup": "免註冊",
+      "cancelOnline": "可線上取消"
+    },
+    "slotsLeft": "剩 {count} 個時段",
+    "next": {
+      "date": "選擇日期",
+      "time": "選擇時段",
+      "details": "填寫資料",
+      "pickDate": "尚未選擇日期"
+    },
+    "privacy": "你的資料只會提供給這位店家，用於聯絡與預約通知。"
   },
   "customer": {
     "title": "預約明細",
@@ -388,7 +425,10 @@
       "completed": "服務已完成，謝謝光臨",
       "no_show": "這筆預約已標記為未到",
       "cancelled": "這筆預約已取消"
-    }
+    },
+    "balanceNote": "其餘 NT${amount, number} 於現場支付。",
+    "addToCalendar": "加入行事曆",
+    "icsDescription": "查看預約、回報轉帳或取消：{url}"
   },
   "validation": {
     "required": "此欄位必填",
@@ -409,5 +449,34 @@
     "depositTooHigh": "訂金不能高於服務金額",
     "timeRange": "結束時間要晚於開始時間",
     "dateRange": "結束日期不能早於開始日期"
+  },
+  "overview": {
+    "title": "總覽",
+    "subtitle": "今天是 {date}，以下是你的經營概況。",
+    "monthLabel": "{month}月",
+    "revenueMonth": "本月營收",
+    "vsLastMonth": "比上個月 {percent}%",
+    "noLastMonth": "上個月沒有營收可比較",
+    "expected": "本月預估營收",
+    "expectedHint": "本月還沒到的有效預約",
+    "today": "今日預約",
+    "awaiting": "待確認收款",
+    "goConfirm": "前往確認 →",
+    "revenueTitle": "近 {months} 個月營收",
+    "revenueSubtitle": "每月已完成預約的服務總金額",
+    "revenueNote": "平台不經手款項，營收以你標記「已完成」的預約計算。",
+    "noRevenue": "還沒有已完成的預約",
+    "noRevenueHint": "在預約管理把服務標記為「已完成」後，這裡就會出現營收統計。",
+    "quotaTitle": "本月預約額度",
+    "quotaHint": "本月新建立的預約數 / 方案上限",
+    "quotaUnlimited": "本月新建立的預約數（無上限）",
+    "noShowTitle": "本月放鳥率",
+    "noShowHint": "放鳥 ÷（已完成 + 放鳥）",
+    "noShowNone": "本月還沒有已結束的預約",
+    "topServicesTitle": "熱門服務",
+    "topServicesSubtitle": "近 {months} 個月已完成預約的營收",
+    "upcomingTitle": "接下來的預約",
+    "upcomingEmpty": "目前沒有接下來的預約",
+    "viewAll": "查看全部預約"
   }
 }

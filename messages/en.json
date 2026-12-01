@@ -15,7 +15,12 @@
     "price": "NT${amount, number}",
     "goDashboard": "Go to dashboard",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "priceSummary": {
+      "none": "Total NT${total, number} (pay at the visit)",
+      "deposit": "Total NT${total, number} · Deposit NT${upfront, number} · Balance NT${balance, number} at the visit",
+      "full": "Total NT${total, number} (paid in full up front)"
+    }
   },
   "notices": {
     "provider_not_found": "This booking page doesn't exist.",
@@ -59,7 +64,9 @@
     "bookings": "Bookings",
     "services": "Services",
     "settings": "Settings",
-    "publicPage": "My booking page"
+    "publicPage": "My booking page",
+    "home": "Home",
+    "overview": "Overview"
   },
   "home": {
     "hero": {
@@ -250,22 +257,16 @@
       "cancel": "Cancel"
     },
     "subtitle": "Confirm payments and mark bookings completed or no-show.",
-    "statToday": "Today",
-    "statAwaiting": "Awaiting payment",
-    "statMonth": "This month",
     "emptyHint": "Put your booking link in your IG bio. New bookings will show up here."
   },
   "services": {
     "title": "Services",
     "empty": "No services yet. Add your first one.",
     "inactive": "Hidden",
-    "deactivate": "Hide",
-    "activate": "Show",
     "addTitle": "Add a service",
     "name": "Name",
     "namePlaceholder": "Gel manicure",
     "duration": "Duration (minutes)",
-    "price": "Price (NT$)",
     "paymentMode": "Payment",
     "deposit": "Deposit amount",
     "add": "Add",
@@ -278,7 +279,28 @@
       "deposit": "Clients transfer a deposit by the deadline or the booking is cancelled",
       "full": "Clients transfer the full price by the deadline or the booking is cancelled"
     },
-    "depositHelp": "Paid up front, no more than the price"
+    "depositHelp": "Paid up front after booking, no more than the total price",
+    "total": "Total price",
+    "totalHelp": "The full price of the service, including any deposit",
+    "dialogAddTitle": "Add a service",
+    "dialogEditTitle": "Edit service",
+    "addButton": "Add service",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete “{name}”?",
+    "deleteConfirmBody": "It will no longer appear on your booking page. Existing bookings aren't affected. To pause it for now, hide it instead.",
+    "activeLabel": "Visible",
+    "durationCustom": "Custom",
+    "durationCustomLabel": "Custom duration",
+    "editHint": "Tap a service to edit it. Use the switch to show or hide it.",
+    "toast": {
+      "created": "Service added",
+      "updated": "Service updated",
+      "deleted": "Service deleted",
+      "shown": "Visible on your booking page",
+      "hidden": "Hidden from your booking page"
+    },
+    "edit": "Edit"
   },
   "settings": {
     "title": "Settings",
@@ -355,9 +377,24 @@
     "summaryTitle": "Your booking",
     "summaryEmpty": "Your booking details will appear here once you pick a service and time.",
     "duration": "Duration",
-    "priceLabel": "Price",
+    "priceLabel": "Total",
     "payNow": "Pay up front",
-    "payNone": "Nothing to pay now"
+    "payNone": "Nothing to pay now",
+    "balanceLabel": "Balance at the visit",
+    "chips": {
+      "todayHours": "Open today {start}–{end}",
+      "todayClosed": "Closed today",
+      "noSignup": "No sign-up",
+      "cancelOnline": "Cancel online"
+    },
+    "slotsLeft": "{count, plural, one {# slot} other {# slots}} left",
+    "next": {
+      "date": "Pick a date",
+      "time": "Pick a time",
+      "details": "Your details",
+      "pickDate": "No date picked yet"
+    },
+    "privacy": "Your details are shared only with this studio, for contact and booking updates."
   },
   "customer": {
     "title": "Your booking",
@@ -388,7 +425,10 @@
       "completed": "Completed. Thanks for visiting",
       "no_show": "This booking was marked as a no-show",
       "cancelled": "This booking was cancelled"
-    }
+    },
+    "balanceNote": "The remaining NT${amount, number} is paid at your appointment.",
+    "addToCalendar": "Add to calendar",
+    "icsDescription": "View, report a transfer or cancel: {url}"
   },
   "validation": {
     "required": "This field is required",
@@ -409,5 +449,34 @@
     "depositTooHigh": "The deposit can't be more than the price",
     "timeRange": "End time must be after start time",
     "dateRange": "End date can't be before the start date"
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "Today is {date}. Here's how your business is doing.",
+    "monthLabel": "{month}",
+    "revenueMonth": "Revenue this month",
+    "vsLastMonth": "{percent}% vs last month",
+    "noLastMonth": "No revenue last month to compare",
+    "expected": "Expected this month",
+    "expectedHint": "Active bookings still to come",
+    "today": "Today's bookings",
+    "awaiting": "Awaiting payment",
+    "goConfirm": "Review →",
+    "revenueTitle": "Revenue, last {months} months",
+    "revenueSubtitle": "Service totals of completed bookings per month",
+    "revenueNote": "We never handle payments. Revenue counts bookings you marked as completed.",
+    "noRevenue": "No completed bookings yet",
+    "noRevenueHint": "Mark bookings as completed and your revenue will show up here.",
+    "quotaTitle": "Monthly booking limit",
+    "quotaHint": "Bookings created this month / plan limit",
+    "quotaUnlimited": "Bookings created this month (no limit)",
+    "noShowTitle": "No-show rate this month",
+    "noShowHint": "No-shows ÷ (completed + no-shows)",
+    "noShowNone": "No finished bookings this month yet",
+    "topServicesTitle": "Top services",
+    "topServicesSubtitle": "Revenue from completed bookings, last {months} months",
+    "upcomingTitle": "Coming up",
+    "upcomingEmpty": "No upcoming bookings",
+    "viewAll": "View all bookings"
   }
 }
