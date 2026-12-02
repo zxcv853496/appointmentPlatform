@@ -43,17 +43,8 @@ describe("computeStats", () => {
     expect(stats.noShowRate).toBeCloseTo(1 / 3);
   });
 
-  it("sums expected revenue from active bookings later this month", () => {
-    const stats = computeStats(
-      [
-        b("2026-12-20T10:00:00+08:00", "confirmed", 1000),
-        b("2026-12-21T10:00:00+08:00", "pending_payment", 600),
-        b("2026-12-10T10:00:00+08:00", "confirmed", 700), // already past
-        b("2027-01-05T10:00:00+08:00", "confirmed", 900), // next month
-      ],
-      now,
-    );
-    expect(stats.expectedThisMonth).toBe(1600);
+  it("has no no-show rate before anything has finished", () => {
+    const stats = computeStats([b("2026-12-20T10:00:00+08:00", "confirmed", 1000)], now);
     expect(stats.noShowRate).toBeNull();
   });
 

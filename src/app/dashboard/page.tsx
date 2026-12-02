@@ -159,7 +159,7 @@ export default async function OverviewPage() {
 
       {/* KPI row */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 6, lg: 3 }}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <StatTile
             icon={<PaymentsIcon />}
             label={t("overview.revenueMonth")}
@@ -180,18 +180,10 @@ export default async function OverviewPage() {
             }
           />
         </Grid>
-        <Grid size={{ xs: 6, lg: 3 }}>
-          <StatTile
-            icon={<BarChartIcon />}
-            label={t("overview.expected")}
-            value={price(stats.expectedThisMonth)}
-            hint={t("overview.expectedHint")}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, lg: 3 }}>
+        <Grid size={{ xs: 6, md: 4 }}>
           <StatTile icon={<TodayIcon />} label={t("overview.today")} value={String(todays.count ?? 0)} />
         </Grid>
-        <Grid size={{ xs: 6, lg: 3 }}>
+        <Grid size={{ xs: 6, md: 4 }}>
           <StatTile
             icon={<PendingActionsIcon />}
             label={t("overview.awaiting")}
