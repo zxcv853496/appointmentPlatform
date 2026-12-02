@@ -96,7 +96,19 @@
       "service2": "Removal + care",
       "pickTime": "Available on Mon, Dec 8",
       "deposit": "Deposit NT$300",
-      "book": "Book this time"
+      "book": "Book this time",
+      "transferTitle": "Pay the deposit by transfer",
+      "transferAccount": "CTBC Bank (822) 1234-5678-9012",
+      "transferNote": "Transfer within 24 hours and report the last 5 digits",
+      "emailSent": "Confirmation sent to your email",
+      "reminder": "We'll remind you the day before",
+      "summaryTitle": "Booking summary",
+      "summaryService": "Service",
+      "summaryTime": "Time",
+      "summaryTimeValue": "Mon, Dec 8 · 13:00",
+      "summaryDeposit": "Deposit",
+      "summaryRest": "Pay at visit",
+      "summaryCancel": "Cancel yourself until Dec 7"
     },
     "pains": {
       "title": "Sound familiar?",

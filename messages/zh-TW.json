@@ -96,7 +96,19 @@
       "service2": "卸甲＋保養",
       "pickTime": "12/8（一）可預約時段",
       "deposit": "訂金 NT$300",
-      "book": "預約這個時段"
+      "book": "預約這個時段",
+      "transferTitle": "轉帳付訂金",
+      "transferAccount": "中國信託（822）1234-5678-9012",
+      "transferNote": "請在 24 小時內轉帳，並回報帳號末五碼",
+      "emailSent": "確認信已寄到你的 Email",
+      "reminder": "預約前一天會再提醒你",
+      "summaryTitle": "預約摘要",
+      "summaryService": "服務",
+      "summaryTime": "時間",
+      "summaryTimeValue": "12/8（一）13:00",
+      "summaryDeposit": "訂金",
+      "summaryRest": "到店再付",
+      "summaryCancel": "12/7 前可以自行取消"
     },
     "pains": {
       "title": "接單的麻煩，你一定遇過",

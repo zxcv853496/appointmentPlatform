@@ -93,7 +93,7 @@ export default async function Home({
       <SiteHeader showAuth />
       <main>
         {/* Hero */}
-        <Box sx={{ background: "linear-gradient(180deg, #fbf7f5 0%, #f8e9ef 100%)", py: { xs: 6, md: 10 } }}>
+        <Box data-hero sx={{ background: "linear-gradient(180deg, #fbf7f5 0%, #f8e9ef 100%)", py: { xs: 6, md: 10 } }}>
           <Container maxWidth="lg">
             <Grid container spacing={6} sx={{ alignItems: "center" }}>
               <Grid size={{ xs: 12, md: 7 }}>
