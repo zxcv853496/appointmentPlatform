@@ -324,7 +324,6 @@
     "profileTitle": "Profile",
     "displayName": "Display name",
     "slug": "Booking URL",
-    "rulesTitle": "Booking rules",
     "buffer": "Buffer between services (minutes)",
     "paymentDeadline": "Payment deadline (hours after booking)",
     "cancelDeadline": "Self-cancel until (hours before start)",
@@ -356,7 +355,6 @@
     "subtitle": "Booking page details, rules, business hours and time off.",
     "displayNameHelp": "Shown at the top of your booking page",
     "slugHelp": "Changing it breaks the old link, so update your IG bio. Leave empty for a random URL",
-    "rulesHelp": "These affect which times clients can pick and the payment and cancellation deadlines.",
     "bufferHelp": "Break time kept free between bookings",
     "paymentDeadlineHelp": "Hours after booking to pay, up to 168",
     "cancelDeadlineHelp": "Clients can cancel until this many hours before the start",
@@ -389,7 +387,9 @@
       "checkAgain": "Check again"
     },
     "minNotice": "Minimum notice",
-    "minNoticeHelp": "How many hours ahead clients must book. Default 2; 0 means no limit"
+    "minNoticeHelp": "How many hours ahead clients must book. Default 2; 0 means no limit",
+    "advancedTitle": "Advanced settings",
+    "advancedHelp": "Buffer time, how far ahead clients can book, payment and cancellation deadlines. Defaults work fine."
   },
   "booking": {
     "steps": {
@@ -540,10 +540,6 @@
           "title": "Add a service",
           "hint": "Show at least one service so clients have something to pick"
         },
-        "hours": {
-          "title": "Set business hours",
-          "hint": "Without hours, your booking page shows no dates"
-        },
         "bank": {
           "title": "Add bank details",
           "hint": "Clients paying a deposit need to know where to transfer"
@@ -608,7 +604,38 @@
       "intro": "Here are the details. You can review it and confirm payment in your dashboard.",
       "button": "Open bookings",
       "awaiting": "Awaiting {amount}",
-      "noPayment": "No payment needed, confirmed"
+      "noPayment": "No payment needed, confirmed",
+      "last5": "Last 5 digits",
+      "lineTip": "Connect LINE under Settings → LINE notifications to get these instantly.",
+      "reported": {
+        "subject": "Payment reported: {name} | {time}",
+        "title": "{name} says they have paid",
+        "intro": "Check your account, then tap Confirm payment in your dashboard."
+      },
+      "cancelled": {
+        "subject": "Booking cancelled: {name} | {time}",
+        "title": "{name} cancelled their booking",
+        "intro": "The time slot is free again for other clients."
+      }
+    },
+    "update": {
+      "confirmed": {
+        "subject": "Booking confirmed | {studio} {time}",
+        "title": "Payment received. You are booked!",
+        "intro": "Hi {name}, {studio} has confirmed your payment and your booking is set."
+      },
+      "cancelled": {
+        "subject": "Booking cancelled | {studio} {time}",
+        "title": "Your booking was cancelled by the studio",
+        "intro": "Hi {name}, {studio} has cancelled this booking."
+      },
+      "expired": {
+        "subject": "Booking cancelled automatically | {studio} {time}",
+        "title": "Booking cancelled: payment not received in time",
+        "intro": "Hi {name}, your booking with {studio} was not paid before the deadline, so it was cancelled automatically."
+      },
+      "rebook": "Book again",
+      "rebookNote": "Still want to come? Use the button below to pick a new time. If you already paid or have questions, contact the studio on Instagram."
     }
   },
   "manual": {

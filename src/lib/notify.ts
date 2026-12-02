@@ -25,6 +25,7 @@ type Row = {
   status: string;
   locale: string;
   provider: {
+    slug: string;
     display_name: string;
     line_user_id: string | null;
     locale: string;
@@ -41,7 +42,7 @@ async function loadBooking(accessToken: string): Promise<Row | null> {
   const { data } = await createAdminClient()
     .from("bookings")
     .select(
-      "provider_id, starts_at, ends_at, service_name, service_price, customer_name, customer_email, amount_due, transfer_last5, payment_due_at, status, locale, provider:providers(display_name, line_user_id, locale, bank_name, bank_account, account_holder)",
+      "provider_id, starts_at, ends_at, service_name, service_price, customer_name, customer_email, amount_due, transfer_last5, payment_due_at, status, locale, provider:providers(slug, display_name, line_user_id, locale, bank_name, bank_account, account_holder)",
     )
     .eq("access_token", accessToken)
     .maybeSingle<Row>();
@@ -91,15 +92,83 @@ async function lineToProvider(event: ProviderEvent, b: Row): Promise<void> {
   await pushMessage(to, [{ type: "text", text: [...lines, "", `${site()}/dashboard/bookings`].join("\n") }]);
 }
 
-/** LINE message to the provider about a booking event. */
+/** Customer actions that the provider should hear about by email when LINE isn't linked. */
+const EMAIL_FALLBACK: ProviderEvent[] = ["reported", "cancelled"];
+
+/**
+ * Tells the provider about a booking event: on LINE when linked, otherwise by
+ * email for the events in EMAIL_FALLBACK. Never both, to avoid duplicates.
+ */
 export async function notifyProvider(event: ProviderEvent, accessToken: string): Promise<void> {
-  if (!adminConfigured() || !lineConfigured()) return;
+  if (!adminConfigured()) return;
   try {
     const booking = await loadBooking(accessToken);
-    if (booking) await lineToProvider(event, booking);
+    if (!booking) return;
+    if (lineConfigured() && booking.provider?.line_user_id) {
+      await lineToProvider(event, booking);
+    } else if (emailConfigured() && EMAIL_FALLBACK.includes(event)) {
+      await emailToProvider(booking, event as "reported" | "cancelled");
+    }
   } catch (error) {
-    logError(`line ${event}`, error);
+    logError(`provider ${event}`, error);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Later status changes: email to the customer
+// ---------------------------------------------------------------------------
+
+/** confirmed: provider confirmed the payment; cancelled: provider cancelled; expired: unpaid in time. */
+export type CustomerEvent = "confirmed" | "cancelled" | "expired";
+
+async function emailUpdateToCustomer(event: CustomerEvent, b: Row, accessToken: string): Promise<void> {
+  if (!b.customer_email) return; // Manual bookings may have no email.
+  const locale = localeOf(b.locale);
+  const t = await getTranslations({ locale, namespace: "email" });
+  const brand = (await getTranslations({ locale, namespace: "brand" }))("name");
+  const studio = b.provider?.display_name ?? "";
+  const when = `${formatDateTime(b.starts_at, locale)}–${formatTime(b.ends_at)}`;
+
+  const { html, text } = renderEmail({
+    brand,
+    title: t(`update.${event}.title`),
+    intro: t(`update.${event}.intro`, { name: b.customer_name, studio }),
+    rows: [
+      [t("studio"), studio],
+      [t("service"), b.service_name],
+      [t("time"), when],
+    ],
+    note: event === "confirmed" ? t("customer.noteContact") : t("update.rebookNote"),
+    button:
+      event === "confirmed"
+        ? { label: t("customer.button"), url: `${site()}/b/${accessToken}` }
+        : { label: t("update.rebook"), url: `${site()}/${b.provider?.slug ?? ""}` },
+    footer: t("footer", { brand }),
+  });
+  await sendEmail({
+    to: b.customer_email,
+    subject: t(`update.${event}.subject`, { studio, time: formatDateTime(b.starts_at, locale) }),
+    html,
+    text,
+  });
+}
+
+/** Email to the customer after the provider (or the deadline) changed their booking. */
+export async function notifyCustomer(event: CustomerEvent, accessToken: string): Promise<void> {
+  if (!adminConfigured() || !emailConfigured()) return;
+  try {
+    const booking = await loadBooking(accessToken);
+    if (booking) await emailUpdateToCustomer(event, booking, accessToken);
+  } catch (error) {
+    logError(`email customer ${event}`, error);
+  }
+}
+
+/** Both sides of an automatic cancellation for unpaid bookings. */
+export async function notifyExpired(accessTokens: string[]): Promise<void> {
+  await Promise.all(
+    accessTokens.flatMap((token) => [notifyProvider("expired", token), notifyCustomer("expired", token)]),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -151,7 +220,8 @@ async function emailToCustomer(b: Row, accessToken: string): Promise<void> {
   });
 }
 
-async function emailToProvider(b: Row): Promise<void> {
+/** Email to the provider: every new booking, plus customer actions when LINE isn't linked. */
+async function emailToProvider(b: Row, event: "created" | "reported" | "cancelled" = "created"): Promise<void> {
   const { data } = await createAdminClient().auth.admin.getUserById(b.provider_id);
   const to = data.user?.email;
   if (!to) return;
@@ -166,23 +236,36 @@ async function emailToProvider(b: Row): Promise<void> {
     [t("customerName"), b.customer_name],
     [t("service"), b.service_name],
     [t("time"), when],
-    [
+  ];
+  if (event === "created") {
+    rows.push([
       t("payment"),
       b.amount_due > 0
         ? t("provider.awaiting", { amount: c("price", { amount: b.amount_due }) })
         : t("provider.noPayment"),
-    ],
-  ];
+    ]);
+  }
+  if (event === "reported") rows.push([t("provider.last5"), b.transfer_last5 ?? "—"]);
+
+  const copy =
+    event === "created"
+      ? { title: t("provider.title"), intro: t("provider.intro"), subject: t("provider.subject", { name: b.customer_name, time: when }) }
+      : {
+          title: t(`provider.${event}.title`, { name: b.customer_name }),
+          intro: t(`provider.${event}.intro`),
+          subject: t(`provider.${event}.subject`, { name: b.customer_name, time: when }),
+        };
 
   const { html, text } = renderEmail({
     brand,
-    title: t("provider.title"),
-    intro: t("provider.intro"),
+    title: copy.title,
+    intro: copy.intro,
     rows,
+    note: event !== "created" && lineConfigured() ? t("provider.lineTip") : undefined,
     button: { label: t("provider.button"), url: `${site()}/dashboard/bookings` },
     footer: t("footer", { brand }),
   });
-  await sendEmail({ to, subject: t("provider.subject", { name: b.customer_name, time: when }), html, text });
+  await sendEmail({ to, subject: copy.subject, html, text });
 }
 
 export async function onBookingCreated(accessToken: string): Promise<void> {

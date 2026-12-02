@@ -99,7 +99,7 @@ export default async function OverviewPage() {
   const windowStart = taipeiInstant(`${months[0]}-01`, 0).toISOString();
 
   const count = () => supabase.from("bookings").select("id", { count: "exact", head: true });
-  const [statsRows, upcoming, created, todays, awaiting, svc, hours] = await Promise.all([
+  const [statsRows, upcoming, created, todays, awaiting, svc] = await Promise.all([
     supabase
       .from("bookings")
       .select("starts_at, status, service_name, service_price, amount_due")
@@ -117,7 +117,6 @@ export default async function OverviewPage() {
     count().gte("starts_at", todayStart).lt("starts_at", tomorrowStart).in("status", ACTIVE),
     count().gte("starts_at", now.toISOString()).in("status", ["pending_payment", "payment_reported"]),
     supabase.from("services").select("payment_mode, is_active"),
-    supabase.from("business_hours").select("weekday", { count: "exact", head: true }),
   ]);
 
   const stats = computeStats(statsRows.data ?? [], now, MONTHS);
@@ -147,7 +146,6 @@ export default async function OverviewPage() {
       <SetupChecklist
         done={{
           service: (svc.data ?? []).some((s) => s.is_active),
-          hours: (hours.count ?? 0) > 0,
           bank: !!provider.bank_account,
           line: !!provider.line_user_id,
         }}

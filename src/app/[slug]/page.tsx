@@ -18,7 +18,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { computeSlotGrid, type BusinessHours, type Range } from "@/lib/slots";
 import { after } from "next/server";
-import { expireUnpaidForProvider, notifyProvider } from "@/lib/notify";
+import { expireUnpaidForProvider, notifyExpired } from "@/lib/notify";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, taipeiDateString, weekdayOf } from "@/lib/time";
@@ -106,7 +106,7 @@ export default async function PublicBookingPage({
     const { data: owner } = await createAdminClient().from("providers").select("id").eq("slug", slug.toLowerCase()).maybeSingle();
     if (owner) {
       const expired = await expireUnpaidForProvider(owner.id);
-      if (expired.length) after(() => Promise.all(expired.map((t) => notifyProvider("expired", t))));
+      if (expired.length) after(() => notifyExpired(expired));
     }
   }
 

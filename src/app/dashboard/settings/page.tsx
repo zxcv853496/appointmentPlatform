@@ -1,9 +1,13 @@
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import BeachAccessIcon from "@mui/icons-material/BeachAccess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RuleIcon from "@mui/icons-material/Rule";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import SettingsIcon from "@mui/icons-material/Settings";
 import StorefrontIcon from "@mui/icons-material/Storefront";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -78,9 +82,8 @@ export default async function SettingsPage({
       .order("starts_at")
       .returns<TimeOff[]>(),
   ]);
+  // New providers get Mon–Sun 10:00–19:00 from the database, so an empty map means every day was closed.
   const byDay = new Map(hours?.map((h) => [h.weekday, h]));
-  // Nothing saved yet: start with every day ticked so a new provider only has to adjust and save.
-  const noHoursYet = byDay.size === 0;
   const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
 
   return (
@@ -125,7 +128,56 @@ export default async function SettingsPage({
               </Grid>
 
               <Divider sx={{ my: 3 }} />
-              <Heading icon={<RuleIcon />} title={t("settings.rulesTitle")} subtitle={t("settings.rulesHelp")} />
+              <Heading icon={<AccountBalanceIcon />} title={t("settings.bankTitle")} subtitle={t("settings.bankHelp")} />
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <FormTextField
+                    name="bank_name"
+                    label={t("settings.bankName")}
+                    placeholder={t("settings.bankNamePlaceholder")}
+                    defaultValue={provider.bank_name ?? ""}
+                    slotProps={{ htmlInput: { maxLength: 50 } }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <FormTextField
+                    name="bank_account"
+                    label={t("settings.bankAccount")}
+                    defaultValue={provider.bank_account ?? ""}
+                    helperText={t("settings.bankAccountHelp")}
+                    patternMessage="bankAccount"
+                    slotProps={{ htmlInput: { maxLength: 30, inputMode: "numeric", pattern: "[0-9\\-]{6,30}" } }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <FormTextField
+                    name="account_holder"
+                    label={t("settings.accountHolder")}
+                    defaultValue={provider.account_holder ?? ""}
+                    slotProps={{ htmlInput: { maxLength: 50 } }}
+                  />
+                </Grid>
+              </Grid>
+
+              {/* Advanced rules: sensible defaults, collapsed so new providers are not overwhelmed.
+                  Kept mounted while collapsed so the values are still submitted. */}
+              <Accordion
+                disableGutters
+                elevation={0}
+                sx={{ mt: 3, border: 1, borderColor: "divider", borderRadius: 2, "&::before": { display: "none" } }}
+              >
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                    <RuleIcon color="primary" />
+                    <Box>
+                      <Typography sx={{ fontWeight: 700 }}>{t("settings.advancedTitle")}</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {t("settings.advancedHelp")}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </AccordionSummary>
+                <AccordionDetails sx={{ pt: 1 }}>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, md: 6 }}>
                   <FormTextField
@@ -198,38 +250,8 @@ export default async function SettingsPage({
                   />
                 </Grid>
               </Grid>
-
-              <Divider sx={{ my: 3 }} />
-              <Heading icon={<AccountBalanceIcon />} title={t("settings.bankTitle")} subtitle={t("settings.bankHelp")} />
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 12, md: 4 }}>
-                  <FormTextField
-                    name="bank_name"
-                    label={t("settings.bankName")}
-                    placeholder={t("settings.bankNamePlaceholder")}
-                    defaultValue={provider.bank_name ?? ""}
-                    slotProps={{ htmlInput: { maxLength: 50 } }}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 4 }}>
-                  <FormTextField
-                    name="bank_account"
-                    label={t("settings.bankAccount")}
-                    defaultValue={provider.bank_account ?? ""}
-                    helperText={t("settings.bankAccountHelp")}
-                    patternMessage="bankAccount"
-                    slotProps={{ htmlInput: { maxLength: 30, inputMode: "numeric", pattern: "[0-9\\-]{6,30}" } }}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 4 }}>
-                  <FormTextField
-                    name="account_holder"
-                    label={t("settings.accountHolder")}
-                    defaultValue={provider.account_holder ?? ""}
-                    slotProps={{ htmlInput: { maxLength: 50 } }}
-                  />
-                </Grid>
-              </Grid>
+                </AccordionDetails>
+              </Accordion>
               <SubmitButton variant="contained" sx={{ mt: 3 }}>
                 {t("common.save")}
               </SubmitButton>
@@ -256,7 +278,7 @@ export default async function SettingsPage({
                   return (
                     <Stack key={d} direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
                       <FormControlLabel
-                        control={<Checkbox name={`open_${d}`} defaultChecked={noHoursYet || !!h} />}
+                        control={<Checkbox name={`open_${d}`} defaultChecked={!!h} />}
                         label={day}
                         sx={{ width: { xs: 84, sm: 110 }, mr: 0, mt: -0.25 }}
                       />

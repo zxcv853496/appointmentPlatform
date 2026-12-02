@@ -19,10 +19,10 @@ import { useEffect, useState } from "react";
 import { SectionTitle } from "@/components/PageTitle";
 import { SHARED_EVENT, SHARED_KEY } from "./ShareLinkCard";
 
-type StepKey = "service" | "hours" | "bank" | "line" | "share";
+type StepKey = "service" | "bank" | "line" | "share";
 
 /**
- * "Before you take bookings" list on the overview. Steps 1–4 come from the
+ * "Before you take bookings" list on the overview. Steps other than "share" come from the
  * database; "share" is remembered in this browser once the link is copied or
  * the QR downloaded. Hidden once everything is done.
  */
@@ -52,7 +52,6 @@ export function SetupChecklist({
 
   const steps: { key: StepKey; href: string; ok: boolean }[] = [
     { key: "service", href: "/dashboard/services", ok: done.service },
-    { key: "hours", href: "/dashboard/settings", ok: done.hours },
     ...(include.bank ? [{ key: "bank" as const, href: "/dashboard/settings", ok: done.bank }] : []),
     ...(include.line ? [{ key: "line" as const, href: "/dashboard/settings", ok: done.line }] : []),
     { key: "share", href: "#share", ok: shared },

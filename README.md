@@ -80,3 +80,4 @@ Supabase 後台 Authentication → URL Configuration 的 Redirect URLs 要加入
 - `bookings_no_overlap` exclusion constraint 在資料庫層防止重複預約（含緩衝時間）。
 - 預約者沒有帳號：anon 角色不能直接讀寫資料表，只能呼叫 `get_booking_page`、`create_booking`、`get_booking_by_token`、`report_transfer`、`cancel_booking_by_customer`。
 - 狀態轉換由 `bookings_guard_transition` trigger 把關；方案 `plan` 只能從 Supabase 後台修改。
+- 測試期新帳號預設 `unlimited` 方案（正式收費前改回 `free`），並自動帶入週一到週日 10:00–19:00 的營業時間。

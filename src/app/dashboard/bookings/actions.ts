@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireProvider } from "@/lib/auth";
 import { codeFromError, type NoticeCode } from "@/lib/messages";
+import { notifyCustomer } from "@/lib/notify";
 import type { BookingStatus } from "@/lib/types";
 
 // Provider actions on a booking. The DB trigger enforces the same transitions.
@@ -23,14 +25,20 @@ export async function updateBookingStatus(formData: FormData) {
   const rule = ACTIONS[action];
   if (!rule) redirect("/dashboard/bookings?error=invalid_input");
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("bookings")
     .update({ status: rule.to, cancel_reason: rule.to === "cancelled" ? "provider" : null })
     .eq("id", id)
-    .in("status", rule.from);
+    .in("status", rule.from)
+    .select("access_token")
+    .maybeSingle<{ access_token: string }>();
   if (error) redirect(`/dashboard/bookings?error=${codeFromError(error)}`);
 
-  // TODO(email): notify the customer on confirm_payment / cancel (SPEC 3.3).
+  // Let the customer know when their booking is confirmed or cancelled by the provider.
+  const token = data?.access_token;
+  const event = action === "confirm_payment" ? "confirmed" : action === "cancel" ? "cancelled" : null;
+  if (token && event) after(() => notifyCustomer(event, token));
+
   revalidatePath("/dashboard", "layout");
 }
 

@@ -324,7 +324,6 @@
     "profileTitle": "基本資料",
     "displayName": "顯示名稱",
     "slug": "預約網址",
-    "rulesTitle": "預約規則",
     "buffer": "服務間緩衝（分鐘）",
     "paymentDeadline": "付款期限（預約後幾小時）",
     "cancelDeadline": "可自行取消（開始前幾小時）",
@@ -356,7 +355,6 @@
     "subtitle": "預約頁資訊、預約規則、營業時間與休假。",
     "displayNameHelp": "顯示在預約頁最上方",
     "slugHelp": "修改後舊連結會失效，記得更新 IG 簡介；留空會自動產生隨機網址",
-    "rulesHelp": "影響客人能選的時段與付款、取消期限。",
     "bufferHelp": "兩個預約之間預留的整理時間",
     "paymentDeadlineHelp": "預約後幾小時內要付款，最多 168 小時",
     "cancelDeadlineHelp": "服務開始前幾小時以前，客人可以自行取消",
@@ -389,7 +387,9 @@
       "checkAgain": "重新檢查"
     },
     "minNotice": "最晚提前預約",
-    "minNoticeHelp": "客人至少要提前幾小時預約，預設 2 小時，0 表示不限制"
+    "minNoticeHelp": "客人至少要提前幾小時預約，預設 2 小時，0 表示不限制",
+    "advancedTitle": "進階設定",
+    "advancedHelp": "緩衝時間、可預約天數、付款與取消期限。都有預設值，不改也可以直接用。"
   },
   "booking": {
     "steps": {
@@ -540,10 +540,6 @@
           "title": "新增服務項目",
           "hint": "至少上架一個服務，預約頁才有東西可以選"
         },
-        "hours": {
-          "title": "設定營業時間",
-          "hint": "沒有營業時間的話，預約頁不會出現任何日期"
-        },
         "bank": {
           "title": "填寫收款帳戶",
           "hint": "有收訂金的服務，客人需要知道要轉到哪裡"
@@ -608,7 +604,38 @@
       "intro": "以下是這筆預約的資料，可以到後台查看與確認收款。",
       "button": "前往預約管理",
       "awaiting": "待付款 {amount}",
-      "noPayment": "不需預付，已確認"
+      "noPayment": "不需預付，已確認",
+      "last5": "轉帳末五碼",
+      "lineTip": "在「設定 → LINE 通知」連結 LINE，之後就能即時收到通知。",
+      "reported": {
+        "subject": "客人回報已轉帳：{name}｜{time}",
+        "title": "{name} 回報已轉帳",
+        "intro": "請確認帳戶入帳後，到後台按「確認收款」。"
+      },
+      "cancelled": {
+        "subject": "客人取消預約：{name}｜{time}",
+        "title": "{name} 取消了預約",
+        "intro": "這個時段已經空出來，其他客人可以預約。"
+      }
+    },
+    "update": {
+      "confirmed": {
+        "subject": "預約已確認｜{studio} {time}",
+        "title": "店家已確認收款，預約成立！",
+        "intro": "{name} 你好，「{studio}」已經確認收到你的款項，預約正式成立。"
+      },
+      "cancelled": {
+        "subject": "預約已取消｜{studio} {time}",
+        "title": "你的預約已被店家取消",
+        "intro": "{name} 你好，「{studio}」取消了你的這筆預約。"
+      },
+      "expired": {
+        "subject": "預約已自動取消｜{studio} {time}",
+        "title": "預約因逾期未付款已取消",
+        "intro": "{name} 你好，這筆在「{studio}」的預約沒有在付款期限內完成轉帳，系統已自動取消。"
+      },
+      "rebook": "重新預約",
+      "rebookNote": "如果還想預約，可以點下方按鈕重新選時段。已經轉帳或有其他問題，請透過 IG 聯絡店家。"
     }
   },
   "manual": {
