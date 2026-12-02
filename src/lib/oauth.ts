@@ -14,12 +14,26 @@ export function isOAuthKey(value: string): value is OAuthKey {
 }
 
 /**
+ * Turned off in code regardless of OAUTH_PROVIDERS.
+ *
+ * LINE: temporarily off. LINE web login signs its ID token with HS256 (channel secret),
+ * but Supabase's custom OIDC provider only verifies with the JWKS keys from discovery,
+ * so sign-in fails with "Error getting user profile from external provider".
+ * To bring it back, handle LINE Login in the app (exchange the code ourselves, check
+ * the ID token with LINE's /oauth2/v2.1/verify, then sign the user in through
+ * Supabase), and remove "line" here.
+ */
+const DISABLED_PROVIDERS: readonly OAuthKey[] = ["line"];
+
+/**
  * Providers turned on in OAUTH_PROVIDERS (comma-separated, e.g. "google,line").
  * Empty or unset hides the buttons, so a provider not yet set up in Supabase never shows.
  */
 export function enabledOAuthProviders(value = process.env.OAUTH_PROVIDERS): OAuthKey[] {
   const keys = (value ?? "").split(",").map((s) => s.trim().toLowerCase());
-  return (Object.keys(OAUTH_PROVIDERS) as OAuthKey[]).filter((k) => keys.includes(k));
+  return (Object.keys(OAUTH_PROVIDERS) as OAuthKey[]).filter(
+    (k) => keys.includes(k) && !DISABLED_PROVIDERS.includes(k),
+  );
 }
 
 export type OAuthErrorCode = "oauth_cancelled" | "oauth_no_email" | "oauth_failed";

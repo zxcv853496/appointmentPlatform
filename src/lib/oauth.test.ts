@@ -15,8 +15,13 @@ describe("enabledOAuthProviders", () => {
     expect(enabledOAuthProviders("")).toEqual([]);
   });
 
-  it("keeps a fixed order and ignores case, spaces and unknown names", () => {
-    expect(enabledOAuthProviders(" LINE , google,facebook")).toEqual(["google", "line"]);
+  it("ignores case, spaces and unknown names", () => {
+    expect(enabledOAuthProviders(" GOOGLE ,facebook")).toEqual(["google"]);
+  });
+
+  it("keeps LINE off for now, even when listed", () => {
+    expect(enabledOAuthProviders("google,line")).toEqual(["google"]);
+    expect(enabledOAuthProviders("line")).toEqual([]);
   });
 });
 

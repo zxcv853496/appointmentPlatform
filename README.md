@@ -66,7 +66,11 @@ callback 網址：Supabase 後台建立 provider 時畫面會顯示（一般是 
 1. Google Cloud Console → APIs & Services → Credentials 建立 OAuth client ID（Web application），Authorized redirect URI 填上面的 callback。
 2. Supabase 後台 Authentication → Sign In / Providers → Google，填 Client ID / Secret 並啟用。
 
-**LINE**（Supabase 沒有內建 LINE，用自訂 OIDC provider）
+**LINE**（目前停用）
+
+> LINE 網頁登入的 ID token 用 HS256（channel secret）簽章，Supabase 自訂 OIDC provider 只會用 JWKS 驗證，登入會失敗（`Error getting user profile from external provider`）。所以 `src/lib/oauth.ts` 的 `DISABLED_PROVIDERS` 先把 `line` 關掉，`OAUTH_PROVIDERS` 寫了 `line` 也不會顯示按鈕。之後要改成由網站自己處理 LINE Login（自己換 code、用 LINE 的 `/oauth2/v2.1/verify` 驗證 ID token，再透過 Supabase 讓使用者登入），完成後再從 `DISABLED_PROVIDERS` 拿掉。下方是原本用自訂 OIDC provider 的設定步驟，留作參考。
+
+（原本的做法：Supabase 沒有內建 LINE，用自訂 OIDC provider）
 1. [LINE Developers](https://developers.line.biz/) 建立 **LINE Login** channel（跟通知用的 Messaging API channel 分開），Callback URL 填上面的 callback。
 2. 在 channel 的 Basic settings 申請 **Email address permission**（要上傳說明會取得 Email 的畫面截圖，核准後才拿得到 Email；沒核准前 LINE 登入會失敗）。
 3. Supabase 後台 Authentication → Sign In / Providers → New Provider → Auto-discovery (OIDC)：
