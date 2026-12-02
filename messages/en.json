@@ -274,7 +274,26 @@
       "cancel": "Cancel"
     },
     "subtitle": "Confirm payments and mark bookings completed or no-show.",
-    "emptyHint": "Put your booking link in your IG bio. New bookings will show up here."
+    "emptyHint": "Put your booking link in your IG bio. New bookings will show up here.",
+    "confirm": {
+      "time": "Time: {time}",
+      "amount": "Amount: {amount}",
+      "last5": "Last 5 digits: {last5}",
+      "payment": {
+        "title": "Confirm payment from {name}?",
+        "body": "Check that the money has arrived first. This confirms the booking, can't be undone and emails the client."
+      },
+      "noShow": {
+        "title": "Mark {name} as a no-show?",
+        "body": "This can't be undone and stays in your booking history and stats.",
+        "button": "Mark no-show"
+      },
+      "cancel": {
+        "title": "Cancel {name}'s booking?",
+        "body": "This can't be undone. The time slot opens up for others, and the client is emailed if they left an address. Sort out any deposit with the client yourself.",
+        "button": "Cancel booking"
+      }
+    }
   },
   "services": {
     "title": "Services",
@@ -384,12 +403,21 @@
       "expires": "Valid until {time}",
       "codeFailed": "Couldn't create a code. Please try again later",
       "step3": "When LINE replies \"connected\", check again below",
-      "checkAgain": "Check again"
+      "checkAgain": "Check again",
+      "unlinkConfirm": {
+        "title": "Disconnect LINE?",
+        "body": "New bookings, payment reports and cancellations will no longer reach you on LINE, only by email. You can reconnect any time."
+      }
     },
     "minNotice": "Minimum notice",
     "minNoticeHelp": "How many hours ahead clients must book. Default 2; 0 means no limit",
     "advancedTitle": "Advanced settings",
-    "advancedHelp": "Buffer time, how far ahead clients can book, payment and cancellation deadlines. Defaults work fine."
+    "advancedHelp": "Buffer time, how far ahead clients can book, payment and cancellation deadlines. Defaults work fine.",
+    "slugConfirm": {
+      "title": "Change your booking URL?",
+      "body": "Your current link {url} will stop working. Update the link in your IG bio and any printed QR codes.\n\nExisting bookings are not affected; clients' private links keep working.",
+      "button": "Change URL"
+    }
   },
   "booking": {
     "steps": {
@@ -473,7 +501,12 @@
     },
     "balanceNote": "The remaining NT${amount, number} is paid at your appointment.",
     "addToCalendar": "Add to calendar",
-    "icsDescription": "View, report a transfer or cancel: {url}"
+    "icsDescription": "View, report a transfer or cancel: {url}",
+    "cancelConfirm": {
+      "title": "Cancel this booking?",
+      "body": "This can't be undone and someone else may take the time slot. For any deposit you already paid, contact the studio on Instagram.",
+      "button": "Yes, cancel"
+    }
   },
   "validation": {
     "required": "This field is required",
@@ -663,5 +696,8 @@
     "errorBody": "Please try again. If it keeps happening, contact us.",
     "retry": "Try again",
     "reference": "Error reference: {id}"
+  },
+  "confirm": {
+    "keep": "Not now"
   }
 }

@@ -17,6 +17,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ManualBookingButton } from "@/components/dashboard/ManualBookingButton";
 import { StatusChip } from "@/components/dashboard/StatusChip";
+import { ConfirmSubmitButton, type ConfirmCopy } from "@/components/form/ConfirmDialog";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { Notice } from "@/components/Notice";
 import { EmptyState, PageTitle } from "@/components/PageTitle";
@@ -42,25 +43,72 @@ const ACCENT: Record<BookingStatus, string> = {
   cancelled: "divider",
 };
 
-async function BookingActions({ booking }: { booking: Booking }) {
-  const t = await getTranslations("bookings.actions");
+async function BookingActions({ booking, locale }: { booking: Booking; locale: AppLocale }) {
+  const t = await getTranslations("bookings");
+  const c = await getTranslations("common");
   const actions = BUTTONS[booking.status];
   if (!actions) return null;
+
+  // Everything except "completed" can't be undone and may email the customer, so ask first.
+  const name = booking.customer_name;
+  const time = `${formatDateTime(booking.starts_at, locale)}–${formatTime(booking.ends_at)}`;
+  const confirmCopy = (action: BookingAction): ConfirmCopy | null => {
+    switch (action) {
+      case "confirm_payment":
+        return {
+          title: t("confirm.payment.title", { name }),
+          body: [
+            t("confirm.time", { time }),
+            t("confirm.amount", { amount: c("price", { amount: booking.amount_due }) }),
+            booking.transfer_last5 ? t("confirm.last5", { last5: booking.transfer_last5 }) : null,
+            "",
+            t("confirm.payment.body"),
+          ]
+            .filter((line) => line !== null)
+            .join("\n"),
+          confirmLabel: t("actions.confirm_payment"),
+          danger: false,
+        };
+      case "no_show":
+        return {
+          title: t("confirm.noShow.title", { name }),
+          body: `${t("confirm.time", { time })}\n\n${t("confirm.noShow.body")}`,
+          confirmLabel: t("confirm.noShow.button"),
+        };
+      case "cancel":
+        return {
+          title: t("confirm.cancel.title", { name }),
+          body: `${t("confirm.time", { time })}\n\n${t("confirm.cancel.body")}`,
+          confirmLabel: t("confirm.cancel.button"),
+        };
+      default:
+        return null;
+    }
+  };
+
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-      {actions.map((action) => (
-        <form key={action} action={updateBookingStatus}>
-          <input type="hidden" name="id" value={booking.id} />
-          <input type="hidden" name="action" value={action} />
-          <SubmitButton
-            size="small"
-            variant={action === "confirm_payment" ? "contained" : "outlined"}
-            color={action === "cancel" ? "error" : "primary"}
-          >
-            {t(action)}
-          </SubmitButton>
-        </form>
-      ))}
+      {actions.map((action) => {
+        const confirm = confirmCopy(action);
+        const button = {
+          size: "small",
+          variant: action === "confirm_payment" ? "contained" : "outlined",
+          color: action === "cancel" ? "error" : "primary",
+        } as const;
+        return (
+          <form key={action} action={updateBookingStatus}>
+            <input type="hidden" name="id" value={booking.id} />
+            <input type="hidden" name="action" value={action} />
+            {confirm ? (
+              <ConfirmSubmitButton {...button} confirm={confirm}>
+                {t(`actions.${action}`)}
+              </ConfirmSubmitButton>
+            ) : (
+              <SubmitButton {...button}>{t(`actions.${action}`)}</SubmitButton>
+            )}
+          </form>
+        );
+      })}
     </Stack>
   );
 }
@@ -191,7 +239,7 @@ export default async function BookingsPage({
                     <StatusDetails booking={b} locale={locale} />
                   </Box>
                   <Box sx={{ mt: 1.5 }}>
-                    <BookingActions booking={b} />
+                    <BookingActions booking={b} locale={locale} />
                   </Box>
                 </CardContent>
               </Card>
@@ -236,7 +284,7 @@ export default async function BookingsPage({
                       <StatusDetails booking={b} locale={locale} />
                     </TableCell>
                     <TableCell>
-                      <BookingActions booking={b} />
+                      <BookingActions booking={b} locale={locale} />
                     </TableCell>
                   </TableRow>
                 ))}

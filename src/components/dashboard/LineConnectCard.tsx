@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { createLineCode, sendLineTest, unlinkLine } from "@/app/dashboard/settings/line-actions";
 import { CopyButton } from "@/components/CopyButton";
+import { ConfirmDialog } from "@/components/form/ConfirmDialog";
 import { SectionTitle } from "@/components/PageTitle";
 import { formatTime } from "@/lib/time";
 
@@ -61,6 +62,7 @@ export function LineConnectCard({
   const [code, setCode] = useState<{ code: string; expiresAt: string } | null>(null);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, startBusy] = useTransition();
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
 
   const run = (fn: () => Promise<void>) => startBusy(fn);
 
@@ -97,19 +99,23 @@ export function LineConnectCard({
               >
                 {t("sendTest")}
               </Button>
-              <Button
-                color="error"
-                disabled={busy}
-                onClick={() =>
+              <Button color="error" disabled={busy} onClick={() => setConfirmUnlink(true)}>
+                {t("unlink")}
+              </Button>
+              <ConfirmDialog
+                open={confirmUnlink}
+                busy={busy}
+                copy={{ title: t("unlinkConfirm.title"), body: t("unlinkConfirm.body"), confirmLabel: t("unlink") }}
+                onClose={() => setConfirmUnlink(false)}
+                onConfirm={() =>
                   run(async () => {
                     await unlinkLine();
+                    setConfirmUnlink(false);
                     setCode(null);
                     router.refresh();
                   })
                 }
-              >
-                {t("unlink")}
-              </Button>
+              />
             </Stack>
           </Stack>
         ) : (

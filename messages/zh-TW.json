@@ -274,7 +274,26 @@
       "cancel": "取消"
     },
     "subtitle": "確認收款、標記完成或放鳥，都在這裡處理。",
-    "emptyHint": "把預約連結貼到 IG 簡介，客人預約後會出現在這裡。"
+    "emptyHint": "把預約連結貼到 IG 簡介，客人預約後會出現在這裡。",
+    "confirm": {
+      "time": "時間：{time}",
+      "amount": "金額：{amount}",
+      "last5": "轉帳末五碼：{last5}",
+      "payment": {
+        "title": "確認收到 {name} 的款項？",
+        "body": "請先確認帳戶已經入帳。確認後預約正式成立、無法復原，並會寄確認信給客人。"
+      },
+      "noShow": {
+        "title": "把 {name} 標記為放鳥？",
+        "body": "標記後無法復原，會記錄在預約紀錄和統計裡。",
+        "button": "標記放鳥"
+      },
+      "cancel": {
+        "title": "取消 {name} 的預約？",
+        "body": "取消後無法復原，這個時段會開放給其他人預約，有留 Email 的客人會收到取消通知。已收的訂金請自行和客人處理。",
+        "button": "取消預約"
+      }
+    }
   },
   "services": {
     "title": "服務項目",
@@ -384,12 +403,21 @@
       "expires": "{time} 前有效",
       "codeFailed": "無法產生綁定碼，請稍後再試",
       "step3": "LINE 回覆「已連結」後，按下方按鈕重新檢查",
-      "checkAgain": "重新檢查"
+      "checkAgain": "重新檢查",
+      "unlinkConfirm": {
+        "title": "解除 LINE 連結？",
+        "body": "解除後，新預約、客人回報轉帳和取消都不會再傳到 LINE，只會寄 Email。之後可以隨時重新連結。"
+      }
     },
     "minNotice": "最晚提前預約",
     "minNoticeHelp": "客人至少要提前幾小時預約，預設 2 小時，0 表示不限制",
     "advancedTitle": "進階設定",
-    "advancedHelp": "緩衝時間、可預約天數、付款與取消期限。都有預設值，不改也可以直接用。"
+    "advancedHelp": "緩衝時間、可預約天數、付款與取消期限。都有預設值，不改也可以直接用。",
+    "slugConfirm": {
+      "title": "要更換預約網址嗎？",
+      "body": "原本的網址 {url} 會失效，IG 簡介的連結和已經印出去的 QR Code 都要換成新網址。\n\n已經預約的客人不受影響，他們的專屬連結照常可用。",
+      "button": "更換網址"
+    }
   },
   "booking": {
     "steps": {
@@ -473,7 +501,12 @@
     },
     "balanceNote": "其餘 NT${amount, number} 於現場支付。",
     "addToCalendar": "加入行事曆",
-    "icsDescription": "查看預約、回報轉帳或取消：{url}"
+    "icsDescription": "查看預約、回報轉帳或取消：{url}",
+    "cancelConfirm": {
+      "title": "確定要取消這筆預約嗎？",
+      "body": "取消後無法復原，這個時段可能馬上被其他人預約。已經付的訂金要怎麼處理，請透過 IG 聯絡店家。",
+      "button": "確定取消"
+    }
   },
   "validation": {
     "required": "此欄位必填",
@@ -663,5 +696,8 @@
     "errorBody": "請稍後再試一次。如果一直發生，請聯絡我們。",
     "retry": "再試一次",
     "reference": "錯誤代碼：{id}"
+  },
+  "confirm": {
+    "keep": "先不要"
   }
 }

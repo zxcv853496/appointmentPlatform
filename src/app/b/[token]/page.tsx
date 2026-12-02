@@ -18,6 +18,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/CopyButton";
 import { StatusChip } from "@/components/dashboard/StatusChip";
+import { ConfirmSubmitButton } from "@/components/form/ConfirmDialog";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
@@ -244,9 +245,22 @@ export default async function CustomerBookingPage({
                       {t("customer.cancelUntil", { time: formatDateTime(b.cancel_deadline, locale) })}
                     </Typography>
                     <Box>
-                      <SubmitButton variant="outlined" color="error">
+                      <ConfirmSubmitButton
+                        variant="outlined"
+                        color="error"
+                        confirm={{
+                          title: t("customer.cancelConfirm.title"),
+                          body: [
+                            `${b.provider.display_name}・${b.service_name}`,
+                            `${formatDateTime(b.starts_at, locale)}–${formatTime(b.ends_at)}`,
+                            "",
+                            t("customer.cancelConfirm.body"),
+                          ].join("\n"),
+                          confirmLabel: t("customer.cancelConfirm.button"),
+                        }}
+                      >
                         {t("customer.cancelButton")}
-                      </SubmitButton>
+                      </ConfirmSubmitButton>
                     </Box>
                   </Stack>
                 ) : (

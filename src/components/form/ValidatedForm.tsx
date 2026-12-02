@@ -5,6 +5,7 @@ import TextField, { type TextFieldProps } from "@mui/material/TextField";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, useRef, useState } from "react";
 import { nativeError, runChecks, type CheckName, type FieldErrors } from "@/lib/validation";
+import { ConfirmDialog, type ConfirmCopy } from "./ConfirmDialog";
 
 const ErrorsContext = createContext<Record<string, string>>({});
 
@@ -26,6 +27,7 @@ export function ValidatedForm({
   action,
   checks = [],
   initialErrors = {},
+  confirmChange,
   children,
   ...boxProps
 }: Omit<BoxProps<"form">, "action" | "onSubmit" | "component"> & {
@@ -34,6 +36,8 @@ export function ValidatedForm({
   checks?: CheckName[];
   /** Field errors from the server, e.g. { slug: "slug_taken" } as message keys. */
   initialErrors?: FieldErrors;
+  /** Ask before submitting when this field differs from its initial value (e.g. the booking URL). */
+  confirmChange?: { field: string; initial: string; copy: ConfirmCopy };
 }) {
   const t = useTranslations("validation");
   const formRef = useRef<HTMLFormElement>(null);
@@ -41,6 +45,8 @@ export function ValidatedForm({
   const translate = (errors: FieldErrors) =>
     Object.fromEntries(Object.entries(errors).map(([name, e]) => [name, t(e.key, e.values)]));
   const [errors, setErrors] = useState<Record<string, string>>(() => translate(initialErrors));
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const confirmed = useRef(false);
 
   const collect = (form: HTMLFormElement): FieldErrors => {
     const result: FieldErrors = {};
@@ -100,11 +106,33 @@ export function ValidatedForm({
                 ? first.parentElement?.querySelector<HTMLElement>("[role='combobox']")
                 : first;
             focusTarget?.focus();
+            return;
           }
+          if (confirmChange && !confirmed.current) {
+            const value = String(new FormData(e.currentTarget).get(confirmChange.field) ?? "").trim().toLowerCase();
+            if (value !== confirmChange.initial) {
+              e.preventDefault();
+              setConfirmOpen(true);
+              return;
+            }
+          }
+          confirmed.current = false;
         }}
       >
         {children}
       </Box>
+      {confirmChange && (
+        <ConfirmDialog
+          open={confirmOpen}
+          copy={confirmChange.copy}
+          onClose={() => setConfirmOpen(false)}
+          onConfirm={() => {
+            setConfirmOpen(false);
+            confirmed.current = true;
+            formRef.current?.requestSubmit();
+          }}
+        />
+      )}
     </ErrorsContext.Provider>
   );
 }

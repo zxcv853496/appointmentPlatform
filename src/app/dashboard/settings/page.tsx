@@ -99,6 +99,16 @@ export default async function SettingsPage({
             <ValidatedForm
               action={saveProfile}
               initialErrors={error === "slug_taken" ? { slug: { key: "slugTaken" } } : {}}
+              confirmChange={{
+                field: "slug",
+                initial: provider.slug,
+                copy: {
+                  title: t("settings.slugConfirm.title"),
+                  body: t("settings.slugConfirm.body", { url: `${host}/${provider.slug}` }),
+                  confirmLabel: t("settings.slugConfirm.button"),
+                  danger: false,
+                },
+              }}
             >
               <Heading icon={<StorefrontIcon />} title={t("settings.profileTitle")} />
               <Grid container spacing={2}>
