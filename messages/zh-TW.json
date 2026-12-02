@@ -75,7 +75,8 @@
   "nav": {
     "bookings": "預約管理",
     "services": "服務項目",
-    "settings": "設定",
+    "settings": "服務設定",
+    "account": "帳號",
     "publicPage": "我的預約頁",
     "home": "回首頁",
     "overview": "總覽"
@@ -350,7 +351,7 @@
     "edit": "編輯"
   },
   "settings": {
-    "title": "設定",
+    "title": "服務設定",
     "profileTitle": "基本資料",
     "displayName": "顯示名稱",
     "slug": "預約網址",
@@ -398,8 +399,9 @@
     "bookingWindowHelp": "客人最遠可以預約到幾天後，預設 90 天（約 3 個月），最多 365 天",
     "daysUnit": "天",
     "account": {
-      "title": "帳號",
+      "title": "登入與密碼",
       "subtitle": "登入方式與密碼。",
+      "pageSubtitle": "登入方式、密碼與介面語言。",
       "email": "登入 Email",
       "methods": "登入方式",
       "method": {

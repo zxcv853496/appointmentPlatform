@@ -33,7 +33,8 @@ npm run dev
 | `/onboarding` | 設定顯示名稱與預約網址 slug |
 | `/dashboard` | 預約管理（確認收款、完成、放鳥、取消） |
 | `/dashboard/services` | 服務項目 |
-| `/dashboard/settings` | 基本資料、規則、收款帳戶、營業時間、休假 |
+| `/dashboard/settings` | 服務設定：基本資料、規則、收款帳戶、LINE 通知、營業時間、休假 |
+| `/dashboard/account` | 帳號：登入 Email、登入方式、設定／變更密碼（手機版另有語言與登出） |
 | `/{slug}` | 公開預約頁 |
 | `/b/{token}` | 預約者專屬頁（付款資訊、回報末五碼、自行取消） |
 | `/api/cron/expire` | 逾期未付款自動取消，需 `Authorization: Bearer $CRON_SECRET` |
@@ -83,7 +84,7 @@ callback 網址：Supabase 後台建立 provider 時畫面會顯示（一般是 
 
 **LINE 登入自動連結通知**：LINE Login channel 必須和通知用的 Messaging API channel 建在 LINE Developers 的**同一個 Provider** 底下，兩邊的 LINE userId 才會相同。用 LINE 登入、且已加官方帳號好友的工作者，在完成「設定預約連結」或之後登入時會自動連結；之後才加好友的，由 webhook 的 follow 事件連結。已有的連結不會被覆蓋（工作者已連結別的 LINE、或這個 LINE 已連結別的工作者）；工作者在設定頁手動解除後不再自動連結，直到用綁定碼重新連結。
 
-**密碼**：用 Google / LINE 註冊的人沒有密碼，可在「設定 → 帳號」直接設定；設定後會在 `app_metadata.password_set` 記錄（需要 `SUPABASE_SERVICE_ROLE_KEY`），之後變更密碼要先輸入目前的密碼。
+**密碼**：用 Google / LINE 註冊的人沒有密碼，可在「帳號」頁直接設定；設定後會在 `app_metadata.password_set` 記錄（需要 `SUPABASE_SERVICE_ROLE_KEY`），之後變更密碼要先輸入目前的密碼。
 
 ## LINE 通知（工作者）
 

@@ -75,7 +75,8 @@
   "nav": {
     "bookings": "Bookings",
     "services": "Services",
-    "settings": "Settings",
+    "settings": "Service settings",
+    "account": "Account",
     "publicPage": "My booking page",
     "home": "Home",
     "overview": "Overview"
@@ -350,7 +351,7 @@
     "edit": "Edit"
   },
   "settings": {
-    "title": "Settings",
+    "title": "Service settings",
     "profileTitle": "Profile",
     "displayName": "Display name",
     "slug": "Booking URL",
@@ -398,8 +399,9 @@
     "bookingWindowHelp": "How far ahead clients can book. Default 90 days (about 3 months), up to 365",
     "daysUnit": "days",
     "account": {
-      "title": "Account",
+      "title": "Login and password",
       "subtitle": "How you log in, and your password.",
+      "pageSubtitle": "Login methods, password and language.",
       "email": "Login email",
       "methods": "Login methods",
       "method": {

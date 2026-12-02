@@ -9,7 +9,6 @@ import { getTranslations } from "next-intl/server";
 import { savePassword } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 import { SectionTitle } from "@/components/PageTitle";
 import type { LoginMethod } from "@/lib/oauth";
 
@@ -18,26 +17,20 @@ export async function AccountCard({
   email,
   methods,
   hasPassword,
-  error,
-  notice,
 }: {
   email: string;
   methods: LoginMethod[];
   hasPassword: boolean;
-  error?: string;
-  notice?: string;
 }) {
   const t = await getTranslations("settings.account");
 
   return (
-    <Card id="account" sx={{ scrollMarginTop: 80 }}>
+    <Card>
       <CardContent sx={{ p: { xs: 2, md: 3 } }}>
         <SectionTitle icon={<AccountCircleIcon />} subtitle={t("subtitle")}>
           {t("title")}
         </SectionTitle>
 
-        <Notice code={error} />
-        <Notice code={notice} ok />
         <Stack spacing={2}>
           <Box>
             <Typography variant="body2" color="text.secondary">

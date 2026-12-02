@@ -78,7 +78,7 @@ export async function updatePassword(formData: FormData) {
     redirect("/reset-password?error=reset_failed");
   }
   await markPasswordSet(data.user.id);
-  redirect("/dashboard/settings?notice=password_updated#account");
+  redirect("/dashboard/account?notice=password_updated");
 }
 
 /**
@@ -99,7 +99,7 @@ async function markPasswordSet(userId: string) {
  * current password, checked by signing in with it, since updateUser alone doesn't ask.
  */
 export async function savePassword(formData: FormData) {
-  const page = "/dashboard/settings";
+  const page = "/dashboard/account";
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
@@ -107,22 +107,22 @@ export async function savePassword(formData: FormData) {
 
   const password = String(formData.get("password") ?? "");
   if (password.length < 8 || password !== String(formData.get("password_confirm") ?? "")) {
-    redirect(`${page}?error=invalid_input#account`);
+    redirect(`${page}?error=invalid_input`);
   }
 
   if (hasPassword(user)) {
     const current = String(formData.get("current_password") ?? "");
     const check = await supabase.auth.signInWithPassword({ email: user.email, password: current });
-    if (check.error) redirect(`${page}?error=current_password_wrong#account`);
+    if (check.error) redirect(`${page}?error=current_password_wrong`);
   }
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     console.error("[password] update error:", error.status, error.code, error.message);
-    redirect(`${page}?error=${error.code === "same_password" ? "same_password" : "password_failed"}#account`);
+    redirect(`${page}?error=${error.code === "same_password" ? "same_password" : "password_failed"}`);
   }
   await markPasswordSet(user.id);
-  redirect(`${page}?notice=password_updated#account`);
+  redirect(`${page}?notice=password_updated`);
 }
 
 export async function logout() {

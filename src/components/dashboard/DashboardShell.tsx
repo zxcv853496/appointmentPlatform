@@ -1,5 +1,6 @@
 "use client";
 
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import DesignServicesIcon from "@mui/icons-material/DesignServices";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
@@ -39,6 +40,7 @@ const NAV = [
   { href: "/dashboard/bookings", key: "bookings", Icon: EventNoteIcon },
   { href: "/dashboard/services", key: "services", Icon: DesignServicesIcon },
   { href: "/dashboard/settings", key: "settings", Icon: SettingsIcon },
+  { href: "/dashboard/account", key: "account", Icon: AccountCircleIcon },
 ] as const;
 
 /** Light-on-dark styling for the controls at the bottom of the side bar. */
@@ -54,7 +56,7 @@ const darkControls = {
 
 /**
  * Desktop: permanent side drawer. Mobile: top bar + bottom navigation.
- * The language switcher sits in the drawer on desktop and on the settings page on mobile.
+ * The language switcher and logout sit in the drawer on desktop and on the account page on mobile.
  */
 export function DashboardShell({
   displayName,

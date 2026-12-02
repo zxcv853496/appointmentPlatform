@@ -19,19 +19,16 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { getLocale, getTranslations } from "next-intl/server";
-import { logout } from "@/app/auth/actions";
-import { AccountCard } from "@/components/dashboard/AccountCard";
 import { LineConnectCard } from "@/components/dashboard/LineConnectCard";
 import { TimeOffForm } from "@/components/dashboard/TimeOffForm";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { Notice } from "@/components/Notice";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
 import { addFriendUrl, lineConfigured } from "@/lib/line";
-import { hasPassword, lineUserIdOf, loginMethods } from "@/lib/oauth";
+import { lineUserIdOf } from "@/lib/oauth";
 import type { BusinessHours } from "@/lib/slots";
 import { SLUG_PATTERN } from "@/lib/slug";
 import { addDays, formatDateLabel, taipeiDateString } from "@/lib/time";
@@ -47,8 +44,6 @@ const WEEK = [
   [6, "sat"],
   [0, "sun"],
 ] as const;
-
-const ACCOUNT_CODES = new Set(["current_password_wrong", "same_password", "password_failed", "password_updated"]);
 
 type TimeOff = { id: string; starts_at: string; ends_at: string; note: string | null };
 
@@ -92,14 +87,12 @@ export default async function SettingsPage({
   const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
   const user = userData.user;
   const lineLoginId = lineUserIdOf(user?.identities);
-  const accountNotice = ACCOUNT_CODES.has(error ?? "") || ACCOUNT_CODES.has(notice ?? "");
 
   return (
     <>
       <PageTitle icon={<SettingsIcon />} subtitle={t("settings.subtitle")}>{t("settings.title")}</PageTitle>
-      {/* Password results show inside the account card, which the redirect scrolls to. */}
-      {!accountNotice && <Notice code={error} />}
-      {!accountNotice && <Notice code={notice} ok />}
+      <Notice code={error} />
+      <Notice code={notice} ok />
 
       <Stack spacing={3}>
         {/* Profile, rules and bank account */}
@@ -366,31 +359,6 @@ export default async function SettingsPage({
               )}
             </Stack>
             <TimeOffForm action={addTimeOff} />
-          </CardContent>
-        </Card>
-
-        {/* Login email, login methods and password */}
-        {user?.email && (
-          <AccountCard
-            email={user.email}
-            methods={loginMethods(user)}
-            hasPassword={hasPassword(user)}
-            error={accountNotice ? error : undefined}
-            notice={accountNotice ? notice : undefined}
-          />
-        )}
-
-        {/* Mobile only: language and logout live in the drawer on desktop. */}
-        <Card sx={{ display: { md: "none" } }}>
-          <CardContent>
-            <Stack spacing={2}>
-              <LocaleSwitcher fullWidth />
-              <form action={logout}>
-                <SubmitButton fullWidth variant="outlined" color="inherit">
-                  {t("common.logout")}
-                </SubmitButton>
-              </form>
-            </Stack>
           </CardContent>
         </Card>
       </Stack>
