@@ -75,7 +75,7 @@ Supabase 後台 Authentication → URL Configuration 的 Redirect URLs 要加入
 
 ## 資料庫重點
 
-- 首頁候補名單寫入 `waitlist`（只能透過 `join_waitlist`，同一 Email 只保留一筆），從 Supabase 後台查看。
+- 首頁候補名單寫入 `waitlist`（只能透過 `join_waitlist`，同一 Email 只保留一筆），從 Supabase 後台查看；有設定 `ADMIN_EMAIL` 時，每筆加入都會寄通知信到該信箱。
 
 - `bookings_no_overlap` exclusion constraint 在資料庫層防止重複預約（含緩衝時間）。
 - 預約者沒有帳號：anon 角色不能直接讀寫資料表，只能呼叫 `get_booking_page`、`create_booking`、`get_booking_by_token`、`report_transfer`、`cancel_booking_by_customer`。

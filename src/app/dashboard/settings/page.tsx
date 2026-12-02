@@ -79,6 +79,8 @@ export default async function SettingsPage({
       .returns<TimeOff[]>(),
   ]);
   const byDay = new Map(hours?.map((h) => [h.weekday, h]));
+  // Nothing saved yet: start with every day ticked so a new provider only has to adjust and save.
+  const noHoursYet = byDay.size === 0;
   const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
 
   return (
@@ -254,7 +256,7 @@ export default async function SettingsPage({
                   return (
                     <Stack key={d} direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
                       <FormControlLabel
-                        control={<Checkbox name={`open_${d}`} defaultChecked={!!h} />}
+                        control={<Checkbox name={`open_${d}`} defaultChecked={noHoursYet || !!h} />}
                         label={day}
                         sx={{ width: { xs: 84, sm: 110 }, mr: 0, mt: -0.25 }}
                       />
