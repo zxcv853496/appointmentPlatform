@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProvider } from "@/lib/auth";
-import { codeFromError } from "@/lib/messages";
+import { codeFromError, type NoticeCode } from "@/lib/messages";
 import type { BookingStatus } from "@/lib/types";
 
 // Provider actions on a booking. The DB trigger enforces the same transitions.
@@ -32,4 +32,28 @@ export async function updateBookingStatus(formData: FormData) {
 
   // TODO(email): notify the customer on confirm_payment / cancel (SPEC 3.3).
   revalidatePath("/dashboard", "layout");
+}
+
+export type ManualBookingResult = { ok: true } | { ok: false; code: NoticeCode };
+
+/** Booking added by the provider (walk-in, IG DM): confirmed, no payment step. */
+export async function createManualBooking(formData: FormData): Promise<ManualBookingResult> {
+  const { supabase } = await requireProvider();
+  const get = (key: string) => String(formData.get(key) ?? "").trim();
+  const date = get("date");
+  const time = get("time");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return { ok: false, code: "invalid_input" };
+
+  const { error } = await supabase.rpc("create_manual_booking", {
+    p_service_id: get("service_id"),
+    // Entered as Taipei local time.
+    p_starts_at: `${date}T${time}:00+08:00`,
+    p_customer_name: get("name"),
+    p_customer_phone: get("phone").replace(/[\s-]/g, ""),
+    p_customer_email: get("email") || null,
+  });
+  if (error) return { ok: false, code: codeFromError(error) };
+
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
 }

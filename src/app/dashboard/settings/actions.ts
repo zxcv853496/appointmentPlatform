@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProvider } from "@/lib/auth";
 import { codeFromError } from "@/lib/messages";
+import { withSlug } from "@/lib/slug";
 import { addDays, taipeiInstant } from "@/lib/time";
 
 const PAGE = "/dashboard/settings";
@@ -18,19 +19,21 @@ const text = (formData: FormData, key: string) => String(formData.get(key) ?? ""
 
 export async function saveProfile(formData: FormData) {
   const { supabase, provider } = await requireProvider();
-  const { error } = await supabase
-    .from("providers")
-    .update({
-      display_name: text(formData, "display_name"),
-      slug: text(formData, "slug")?.toLowerCase(),
-      buffer_minutes: Number(formData.get("buffer_minutes")),
-      payment_deadline_hours: Number(formData.get("payment_deadline_hours")),
-      cancel_deadline_hours: Number(formData.get("cancel_deadline_hours")),
-      bank_name: text(formData, "bank_name"),
-      bank_account: text(formData, "bank_account"),
-      account_holder: text(formData, "account_holder"),
-    })
-    .eq("id", provider.id);
+  const values = {
+    display_name: text(formData, "display_name"),
+    buffer_minutes: Number(formData.get("buffer_minutes")),
+    booking_window_days: Number(formData.get("booking_window_days")),
+    min_notice_hours: Number(formData.get("min_notice_hours")),
+    payment_deadline_hours: Number(formData.get("payment_deadline_hours")),
+    cancel_deadline_hours: Number(formData.get("cancel_deadline_hours")),
+    bank_name: text(formData, "bank_name"),
+    bank_account: text(formData, "bank_account"),
+    account_holder: text(formData, "account_holder"),
+  };
+  // A cleared booking URL gets a fresh random one instead of failing.
+  const { error } = await withSlug(text(formData, "slug")?.toLowerCase() ?? "", (slug) =>
+    supabase.from("providers").update({ ...values, slug }).eq("id", provider.id),
+  );
   done(error);
 }
 

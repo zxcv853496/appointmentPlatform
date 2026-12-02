@@ -19,7 +19,13 @@ const notoSansTC = Noto_Sans_TC({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("brand");
-  return { title: t("name"), description: t("tagline") };
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  return {
+    metadataBase: site ? new URL(site) : undefined,
+    title: { default: t("name"), template: `%s｜${t("name")}` },
+    description: t("tagline"),
+    openGraph: { siteName: t("name"), title: t("name"), description: t("tagline"), type: "website" },
+  };
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

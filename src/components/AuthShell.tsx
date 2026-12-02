@@ -5,6 +5,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
+import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 /** Centered card layout for login, sign-up and onboarding. */
@@ -45,6 +46,7 @@ export function AuthShell({
           </Typography>
         )}
       </Container>
+      <SiteFooter />
     </Box>
   );
 }

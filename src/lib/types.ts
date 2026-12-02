@@ -23,6 +23,12 @@ export type Provider = {
   payment_deadline_hours: number;
   cancel_deadline_hours: number;
   buffer_minutes: number;
+  /** How many days ahead customers can book (7–365). */
+  booking_window_days: number;
+  /** Minimum hours between booking and start (0–72). */
+  min_notice_hours?: number;
+  /** Set by the LINE webhook once the provider links their LINE account. */
+  line_user_id?: string | null;
   bank_name: string | null;
   bank_account: string | null;
   account_holder: string | null;

@@ -9,21 +9,35 @@ import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { Notice } from "@/components/Notice";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { computeSlots, type BusinessHours, type Range } from "@/lib/slots";
+import { computeSlotGrid, type BusinessHours, type Range } from "@/lib/slots";
+import { after } from "next/server";
+import { expireUnpaidForProvider, notifyProvider } from "@/lib/notify";
+import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, taipeiDateString, weekdayOf } from "@/lib/time";
 import type { Service } from "@/lib/types";
 import { createBooking } from "./actions";
 
-const DAYS_AHEAD = 30;
+/** Used until the booking_window migration is applied. */
+const DEFAULT_WINDOW_DAYS = 90;
 
 type BookingPage = {
-  provider: { display_name: string; slug: string; buffer_minutes: number; show_branding: boolean; accepting: boolean };
+  provider: {
+    display_name: string;
+    slug: string;
+    buffer_minutes: number;
+    booking_window_days?: number;
+    min_notice_hours?: number;
+    show_branding: boolean;
+    accepting: boolean;
+  };
   services: Service[];
   business_hours: BusinessHours[];
   time_off: Range[];
@@ -31,6 +45,18 @@ type BookingPage = {
 };
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("get_booking_page", { p_slug: slug });
+  const name = (data as BookingPage | null)?.provider.display_name;
+  if (!name) return {};
+  const t = await getTranslations("booking");
+  const title = t("metaTitle", { name });
+  const description = t("metaDescription", { name });
+  return { title, description, openGraph: { title, description, url: `/${slug}` } };
+}
 
 // Blurred rose circles behind the header; purely decorative.
 type Decor = { size: number; top: number; right?: number; left?: string; color: string; mobile?: boolean };
@@ -74,8 +100,18 @@ export default async function PublicBookingPage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
+  // No scheduler: overdue unpaid bookings are cancelled when someone opens the page.
+  // (The database already ignores them for availability; this makes it official and notifies.)
+  if (adminConfigured()) {
+    const { data: owner } = await createAdminClient().from("providers").select("id").eq("slug", slug.toLowerCase()).maybeSingle();
+    if (owner) {
+      const expired = await expireUnpaidForProvider(owner.id);
+      if (expired.length) after(() => Promise.all(expired.map((t) => notifyProvider("expired", t))));
+    }
+  }
+
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_booking_page", { p_slug: slug, p_days: DAYS_AHEAD });
+  const { data } = await supabase.rpc("get_booking_page", { p_slug: slug });
   const page = data as BookingPage | null;
   if (!page) notFound();
 
@@ -84,24 +120,28 @@ export default async function PublicBookingPage({
   const service = services.find((s) => s.id === sp.service);
   const now = new Date();
   const today = taipeiDateString(now);
-  const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
+  const windowDays = provider.booking_window_days ?? DEFAULT_WINDOW_DAYS;
+  const dates = Array.from({ length: windowDays }, (_, i) => addDays(today, i));
 
   // Slots are computed here so the client only receives what it shows.
-  const slotsFor = (d: string) =>
+  // Booked times stay in the grid (greyed out on the page) instead of disappearing.
+  // Earliest bookable start: now + the provider's minimum notice.
+  const earliest = new Date(now.getTime() + (provider.min_notice_hours ?? 0) * 3600_000);
+  const gridFor = (d: string) =>
     service
-      ? computeSlots({
+      ? computeSlotGrid({
           date: d,
           durationMinutes: service.duration_minutes,
           bufferMinutes: provider.buffer_minutes,
           hours: page.business_hours,
           timeOff: page.time_off,
           busy: page.busy,
-          now,
+          now: earliest,
         })
       : [];
-  const openDates = service ? dates.filter((d) => slotsFor(d).length > 0) : [];
+  const openDates = service ? dates.filter((d) => gridFor(d).some((s) => !s.booked)) : [];
   const date = sp.date && openDates.includes(sp.date) ? sp.date : undefined;
-  const slots = date ? slotsFor(date).map((s) => s.toISOString()) : [];
+  const slots = date ? gridFor(date).map((s) => ({ start: s.start.toISOString(), booked: s.booked })) : [];
   const todayHours = page.business_hours.find((h) => h.weekday === weekdayOf(today));
 
   return (
@@ -186,7 +226,7 @@ export default async function PublicBookingPage({
             slots={slots}
             firstDate={today}
             lastDate={dates[dates.length - 1]}
-            daysAhead={DAYS_AHEAD}
+            daysAhead={windowDays}
             action={createBooking}
           />
         )}
@@ -199,6 +239,7 @@ export default async function PublicBookingPage({
           </Typography>
         )}
       </Container>
+      <SiteFooter />
     </>
   );
 }

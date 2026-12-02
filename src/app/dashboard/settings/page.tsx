@@ -16,6 +16,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { getLocale, getTranslations } from "next-intl/server";
 import { logout } from "@/app/auth/actions";
+import { LineConnectCard } from "@/components/dashboard/LineConnectCard";
 import { TimeOffForm } from "@/components/dashboard/TimeOffForm";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
@@ -24,6 +25,7 @@ import { Notice } from "@/components/Notice";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
+import { addFriendUrl, lineConfigured } from "@/lib/line";
 import type { BusinessHours } from "@/lib/slots";
 import { SLUG_PATTERN } from "@/lib/slug";
 import { addDays, formatDateLabel, taipeiDateString } from "@/lib/time";
@@ -110,7 +112,6 @@ export default async function SettingsPage({
                     name="slug"
                     label={t("settings.slug")}
                     defaultValue={provider.slug}
-                    required
                     helperText={t("settings.slugHelp")}
                     patternMessage="slug"
                     slotProps={{
@@ -124,7 +125,7 @@ export default async function SettingsPage({
               <Divider sx={{ my: 3 }} />
               <Heading icon={<RuleIcon />} title={t("settings.rulesTitle")} subtitle={t("settings.rulesHelp")} />
               <Grid container spacing={2}>
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <FormTextField
                     name="buffer_minutes"
                     type="number"
@@ -138,7 +139,7 @@ export default async function SettingsPage({
                     }}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <FormTextField
                     name="payment_deadline_hours"
                     type="number"
@@ -152,7 +153,7 @@ export default async function SettingsPage({
                     }}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 6 }}>
                   <FormTextField
                     name="cancel_deadline_hours"
                     type="number"
@@ -162,6 +163,34 @@ export default async function SettingsPage({
                     helperText={t("settings.cancelDeadlineHelp")}
                     slotProps={{
                       htmlInput: { min: 0, max: 336 },
+                      input: { endAdornment: <InputAdornment position="end">{t("settings.hoursUnit")}</InputAdornment> },
+                    }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <FormTextField
+                    name="booking_window_days"
+                    type="number"
+                    label={t("settings.bookingWindow")}
+                    defaultValue={provider.booking_window_days ?? 90}
+                    required
+                    helperText={t("settings.bookingWindowHelp")}
+                    slotProps={{
+                      htmlInput: { min: 7, max: 365 },
+                      input: { endAdornment: <InputAdornment position="end">{t("settings.daysUnit")}</InputAdornment> },
+                    }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <FormTextField
+                    name="min_notice_hours"
+                    type="number"
+                    label={t("settings.minNotice")}
+                    defaultValue={provider.min_notice_hours ?? 2}
+                    required
+                    helperText={t("settings.minNoticeHelp")}
+                    slotProps={{
+                      htmlInput: { min: 0, max: 72 },
                       input: { endAdornment: <InputAdornment position="end">{t("settings.hoursUnit")}</InputAdornment> },
                     }}
                   />
@@ -205,6 +234,13 @@ export default async function SettingsPage({
             </ValidatedForm>
           </CardContent>
         </Card>
+
+        {/* LINE notifications */}
+        <LineConnectCard
+          configured={lineConfigured()}
+          linked={!!provider.line_user_id}
+          addFriendUrl={addFriendUrl()}
+        />
 
         {/* Business hours */}
         <Card>

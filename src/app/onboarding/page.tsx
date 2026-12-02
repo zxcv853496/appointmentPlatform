@@ -8,17 +8,17 @@ import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
 import { requireUser } from "@/lib/auth";
 import { codeFromError } from "@/lib/messages";
-import { SLUG_PATTERN } from "@/lib/slug";
+import { randomSlug, SLUG_PATTERN, withSlug } from "@/lib/slug";
 
 async function createProvider(formData: FormData) {
   "use server";
   const { supabase, userId } = await requireUser();
-  const { error } = await supabase.from("providers").insert({
-    id: userId,
-    slug: String(formData.get("slug") ?? "").trim().toLowerCase(),
-    display_name: String(formData.get("display_name") ?? "").trim(),
-    locale: await getLocale(),
-  });
+  const displayName = String(formData.get("display_name") ?? "").trim();
+  const locale = await getLocale();
+  // Empty URL -> random one; never derived from the login email.
+  const { error } = await withSlug(String(formData.get("slug") ?? "").trim().toLowerCase(), (slug) =>
+    supabase.from("providers").insert({ id: userId, slug, display_name: displayName, locale }),
+  );
   if (error) redirect(`/onboarding?error=${codeFromError(error)}`);
   redirect("/dashboard/services");
 }
@@ -35,6 +35,8 @@ export default async function OnboardingPage({
   const { error } = await searchParams;
   const t = await getTranslations("onboarding");
   const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
+  // Pre-filled random URL; the provider can keep it or type their own.
+  const suggestedSlug = randomSlug();
 
   return (
     <AuthShell title={t("title")} subtitle={t("subtitle")}>
@@ -55,8 +57,8 @@ export default async function OnboardingPage({
         <FormTextField
           name="slug"
           label={t("slug")}
-          placeholder="amy-nail"
-          required
+          defaultValue={suggestedSlug}
+          placeholder={suggestedSlug}
           helperText={t("slugHelp")}
           patternMessage="slug"
           slotProps={{

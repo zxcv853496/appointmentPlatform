@@ -26,6 +26,9 @@ import { requireProvider } from "@/lib/auth";
 import { computeStats, lastMonths, type StatsBooking } from "@/lib/stats";
 import { addDays, formatDateLabel, formatDateTime, taipeiDateString, taipeiInstant } from "@/lib/time";
 import { PLAN_LIMIT, type Booking, type BookingStatus } from "@/lib/types";
+import { lineConfigured } from "@/lib/line";
+import { SetupChecklist } from "@/components/dashboard/SetupChecklist";
+import { ShareLinkCard } from "@/components/dashboard/ShareLinkCard";
 
 const MONTHS = 6;
 const ACTIVE: BookingStatus[] = ["pending_payment", "payment_reported", "confirmed"];
@@ -96,7 +99,7 @@ export default async function OverviewPage() {
   const windowStart = taipeiInstant(`${months[0]}-01`, 0).toISOString();
 
   const count = () => supabase.from("bookings").select("id", { count: "exact", head: true });
-  const [statsRows, upcoming, created, todays, awaiting] = await Promise.all([
+  const [statsRows, upcoming, created, todays, awaiting, svc, hours] = await Promise.all([
     supabase
       .from("bookings")
       .select("starts_at, status, service_name, service_price, amount_due")
@@ -110,9 +113,11 @@ export default async function OverviewPage() {
       .order("starts_at")
       .limit(5)
       .returns<Booking[]>(),
-    count().gte("created_at", monthStart),
+    count().gte("created_at", monthStart).neq("status", "cancelled"),
     count().gte("starts_at", todayStart).lt("starts_at", tomorrowStart).in("status", ACTIVE),
     count().gte("starts_at", now.toISOString()).in("status", ["pending_payment", "payment_reported"]),
+    supabase.from("services").select("payment_mode, is_active"),
+    supabase.from("business_hours").select("weekday", { count: "exact", head: true }),
   ]);
 
   const stats = computeStats(statsRows.data ?? [], now, MONTHS);
@@ -138,6 +143,19 @@ export default async function OverviewPage() {
       <PageTitle icon={<DashboardIcon />} subtitle={t("overview.subtitle", { date: formatDateLabel(today, locale) })}>
         {t("overview.title")}
       </PageTitle>
+
+      <SetupChecklist
+        done={{
+          service: (svc.data ?? []).some((s) => s.is_active),
+          hours: (hours.count ?? 0) > 0,
+          bank: !!provider.bank_account,
+          line: !!provider.line_user_id,
+        }}
+        include={{
+          bank: (svc.data ?? []).some((s) => s.payment_mode !== "none"),
+          line: lineConfigured(),
+        }}
+      />
 
       {/* KPI row */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
@@ -244,6 +262,11 @@ export default async function OverviewPage() {
               </Typography>
             </CardContent>
           </Card>
+        </Grid>
+
+        {/* Share link */}
+        <Grid size={12} id="share" sx={{ scrollMarginTop: 80 }}>
+          <ShareLinkCard url={`${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/${provider.slug}`} />
         </Grid>
 
         {/* Top services */}

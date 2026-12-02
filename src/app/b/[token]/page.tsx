@@ -22,6 +22,7 @@ import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
 import { SectionTitle } from "@/components/PageTitle";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime, formatTime } from "@/lib/time";
@@ -272,6 +273,7 @@ export default async function CustomerBookingPage({
           </Stack>
         </Stack>
       </Container>
+      <SiteFooter />
     </>
   );
 }

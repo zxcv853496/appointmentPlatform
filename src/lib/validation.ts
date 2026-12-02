@@ -62,6 +62,22 @@ export const CHECKS = {
     if (to && to < from) return { to: { key: "dateRange" } };
     return {};
   },
+  /** Provider-added booking: a date and a time are both needed. */
+  manualBooking(fd: FormData): FieldErrors {
+    const errors: FieldErrors = {};
+    if (!str(fd, "date")) errors.date = { key: "required" };
+    if (!str(fd, "time")) errors.time = { key: "required" };
+    return errors;
+  },
+
+  /** New password typed twice. */
+  passwordMatch(fd: FormData): FieldErrors {
+    const confirm = str(fd, "password_confirm");
+    if (confirm && confirm !== String(fd.get("password") ?? "")) {
+      return { password_confirm: { key: "passwordMismatch" } };
+    }
+    return {};
+  },
 } satisfies Record<string, (fd: FormData) => FieldErrors>;
 
 export type CheckName = keyof typeof CHECKS;

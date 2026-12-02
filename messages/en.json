@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "Booking Manager",
+    "name": "Yuehao",
     "tagline": "Set up your booking page in 3 minutes. Deposits that stop no-shows.",
     "poweredBy": "Create your own booking page with {name}"
   },
@@ -40,7 +40,13 @@
     "check_email": "We sent you a confirmation email. Click the link in it to finish signing up.",
     "saved": "Saved.",
     "waitlist_ok": "Got it, thank you! We'll email you when the beta opens.",
-    "unknown": "Something went wrong. Please try again later."
+    "unknown": "Something went wrong. Please try again later.",
+    "outside_booking_window": "This date is beyond how far ahead the studio takes bookings. Please pick an earlier date.",
+    "too_soon": "This time is too soon. The studio needs more notice, so please pick a later time.",
+    "reset_sent": "If this email is registered, we have sent a password reset link. Check your inbox.",
+    "reset_failed": "Could not update your password. Please request a new reset link.",
+    "password_updated": "Password updated.",
+    "link_expired": "This link has expired or was already used. Please try again."
   },
   "status": {
     "pending_payment": "Awaiting payment",
@@ -222,15 +228,26 @@
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "emailHelp": "Used to log in and receive booking emails",
-    "passwordHelp": "At least 8 characters"
+    "passwordHelp": "At least 8 characters",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Forgot password",
+    "forgotSubtitle": "Enter your sign-up email and we will send you a reset link.",
+    "backToLogin": "Back to log in",
+    "sendReset": "Send reset link",
+    "resetTitle": "Set a new password",
+    "resetSubtitle": "Enter your new password.",
+    "newPasswordLabel": "New password",
+    "confirmPassword": "Repeat new password",
+    "saveNewPassword": "Save new password",
+    "agree": "By signing up you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
   },
   "onboarding": {
     "title": "Set up your booking link",
-    "subtitle": "Clients book through this URL. Your IG handle works well.",
+    "subtitle": "Clients book through this URL. We've generated a random one; you can change it to something memorable like your IG handle.",
     "displayName": "Display name (booking page title)",
     "displayNamePlaceholder": "Amy Nail Studio",
     "slug": "Booking URL",
-    "slugHelp": "3–32 characters: lowercase letters, numbers and hyphens, not starting or ending with a hyphen",
+    "slugHelp": "3–32 lowercase letters, numbers or hyphens; leave empty for a random URL",
     "note": "You can change it later in Settings, but the old link will stop working.",
     "submit": "Create"
   },
@@ -338,7 +355,7 @@
     "addTimeOff": "Add time off",
     "subtitle": "Booking page details, rules, business hours and time off.",
     "displayNameHelp": "Shown at the top of your booking page",
-    "slugHelp": "Changing it breaks the old link, so update your IG bio",
+    "slugHelp": "Changing it breaks the old link, so update your IG bio. Leave empty for a random URL",
     "rulesHelp": "These affect which times clients can pick and the payment and cancellation deadlines.",
     "bufferHelp": "Break time kept free between bookings",
     "paymentDeadlineHelp": "Hours after booking to pay, up to 168",
@@ -348,7 +365,31 @@
     "open": "opens",
     "close": "closes",
     "timeOffHelp": "Days off don't appear on your booking page.",
-    "toHelp": "Leave empty for a single day"
+    "toHelp": "Leave empty for a single day",
+    "bookingWindow": "Booking window",
+    "bookingWindowHelp": "How far ahead clients can book. Default 90 days (about 3 months), up to 365",
+    "daysUnit": "days",
+    "line": {
+      "title": "LINE notifications",
+      "subtitle": "Get a LINE message the moment a booking comes in, a transfer is reported or a client cancels.",
+      "notConfigured": "The platform's LINE Official Account isn't set up yet.",
+      "linked": "LINE connected",
+      "linkedHelp": "You'll get a LINE message for new bookings, reported transfers and cancellations.",
+      "sendTest": "Send a test message",
+      "testSent": "Sent. Check LINE",
+      "testFailed": "Couldn't send. Please try again later",
+      "unlink": "Disconnect",
+      "step1": "Add our LINE Official Account as a friend",
+      "addFriend": "Add friend",
+      "step2": "Create a link code and send it to the official account in LINE",
+      "createCode": "Create link code",
+      "expires": "Valid until {time}",
+      "codeFailed": "Couldn't create a code. Please try again later",
+      "step3": "When LINE replies \"connected\", check again below",
+      "checkAgain": "Check again"
+    },
+    "minNotice": "Minimum notice",
+    "minNoticeHelp": "How many hours ahead clients must book. Default 2; 0 means no limit"
   },
   "booking": {
     "steps": {
@@ -394,7 +435,11 @@
       "details": "Your details",
       "pickDate": "No date picked yet"
     },
-    "privacy": "Your details are shared only with this studio, for contact and booking updates."
+    "privacy": "Your details are shared only with this studio, for contact and booking updates.",
+    "slotBooked": "Booked",
+    "periodFull": "Fully booked",
+    "metaTitle": "{name} | Book online",
+    "metaDescription": "Book with {name} online. No sign-up, just pick a time."
   },
   "customer": {
     "title": "Your booking",
@@ -448,7 +493,8 @@
     "depositRequired": "Enter a deposit amount when payment is Deposit",
     "depositTooHigh": "The deposit can't be more than the price",
     "timeRange": "End time must be after start time",
-    "dateRange": "End date can't be before the start date"
+    "dateRange": "End date can't be before the start date",
+    "passwordMismatch": "The passwords do not match"
   },
   "overview": {
     "title": "Overview",
@@ -477,6 +523,120 @@
     "topServicesSubtitle": "Revenue from completed bookings, last {months} months",
     "upcomingTitle": "Coming up",
     "upcomingEmpty": "No upcoming bookings",
-    "viewAll": "View all bookings"
+    "viewAll": "View all bookings",
+    "share": {
+      "title": "Your booking link",
+      "subtitle": "Put it in your IG bio or print the QR code for your studio.",
+      "qrAlt": "Booking page QR code",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "download": "Download QR code",
+      "open": "Open booking page",
+      "hint": "Tip: add it to your IG bio and as a link sticker in stories."
+    },
+    "setup": {
+      "title": "Before you take bookings",
+      "subtitle": "Finish these steps and clients can book through your link.",
+      "steps": {
+        "service": {
+          "title": "Add a service",
+          "hint": "Show at least one service so clients have something to pick"
+        },
+        "hours": {
+          "title": "Set business hours",
+          "hint": "Without hours, your booking page shows no dates"
+        },
+        "bank": {
+          "title": "Add bank details",
+          "hint": "Clients paying a deposit need to know where to transfer"
+        },
+        "line": {
+          "title": "Connect LINE notifications",
+          "hint": "Get a LINE message the moment someone books"
+        },
+        "share": {
+          "title": "Share your booking link",
+          "hint": "Copy the link to your IG bio or download the QR code"
+        }
+      }
+    }
+  },
+  "line": {
+    "welcome": "Thanks for adding Yuehao! Create a link code in Settings → LINE notifications and send it here to get instant booking alerts.",
+    "help": "Send the 8-character link code shown in Settings → LINE notifications to connect.",
+    "codeInvalid": "This code is wrong or has expired. Please create a new one.",
+    "linked": "✅ Connected to “{name}”! You'll get a message here for new bookings, reported transfers and cancellations.",
+    "test": "Test message: LINE notifications for “{name}” are working 👍",
+    "today": " (today)",
+    "created": {
+      "title": "🔔 New booking",
+      "awaitingPayment": "Awaiting {amount}, due {due}",
+      "confirmed": "No payment needed, confirmed"
+    },
+    "reported": {
+      "title": "💸 {name} reported a transfer (last 5: {last5})",
+      "action": "Confirm the payment in your dashboard"
+    },
+    "cancelled": {
+      "title": "❌ {name} cancelled a booking"
+    },
+    "expired": {
+      "title": "⌛ {name} did not pay in time; the booking was cancelled automatically"
+    }
+  },
+  "email": {
+    "studio": "Studio",
+    "service": "Service",
+    "time": "Time",
+    "total": "Total",
+    "payNow": "Pay up front",
+    "payBy": "Pay by",
+    "bank": "Transfer to",
+    "customerName": "Client",
+    "payment": "Payment",
+    "footer": "This email was sent automatically by {brand}. Please do not reply.",
+    "customer": {
+      "subject": "Your booking | {studio} {time}",
+      "titleUnpaid": "Booking received. Please complete payment",
+      "titleConfirmed": "You are booked!",
+      "intro": "Hi {name}, here are the details of your booking with {studio}.",
+      "noteUnpaid": "Please transfer before the deadline or the booking will be cancelled automatically. You can report the last 5 digits on your booking page. Questions? Contact the studio on Instagram.",
+      "noteContact": "Questions? Contact the studio on Instagram. You can cancel from your booking page if needed.",
+      "button": "View my booking"
+    },
+    "provider": {
+      "subject": "New booking: {name} | {time}",
+      "title": "You have a new booking",
+      "intro": "Here are the details. You can review it and confirm payment in your dashboard.",
+      "button": "Open bookings",
+      "awaiting": "Awaiting {amount}",
+      "noPayment": "No payment needed, confirmed"
+    }
+  },
+  "manual": {
+    "button": "Add booking",
+    "title": "Add a booking",
+    "help": "For clients from Instagram DMs or walk-ins. These bookings are confirmed right away, skip the payment step and send no notifications.",
+    "service": "Service",
+    "date": "Date",
+    "time": "Start time",
+    "email": "Email (optional)",
+    "emailHelp": "Leave empty if you do not have it",
+    "submit": "Add",
+    "created": "Booking added"
+  },
+  "legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "draftNotice": "This is a draft for the beta. It will be reviewed by a professional and updated before paid plans launch."
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The URL may be mistyped, or this booking page no longer exists.",
+    "backHome": "Back to home",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Please try again. If it keeps happening, contact us.",
+    "retry": "Try again",
+    "reference": "Error reference: {id}"
   }
 }

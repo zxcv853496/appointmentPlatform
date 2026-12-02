@@ -15,6 +15,7 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ManualBookingButton } from "@/components/dashboard/ManualBookingButton";
 import { StatusChip } from "@/components/dashboard/StatusChip";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { Notice } from "@/components/Notice";
@@ -23,7 +24,7 @@ import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
 import { formatDateTime, formatTime, taipeiDateString, taipeiInstant } from "@/lib/time";
 import { PriceSummary } from "@/components/PriceSummary";
-import { bookingBreakdown, PLAN_LIMIT, type Booking, type BookingStatus } from "@/lib/types";
+import { bookingBreakdown, PLAN_LIMIT, type Booking, type BookingStatus, type Service } from "@/lib/types";
 import { updateBookingStatus, type BookingAction } from "./actions";
 
 const BUTTONS: Partial<Record<BookingStatus, BookingAction[]>> = {
@@ -103,9 +104,10 @@ export default async function BookingsPage({
   query = showPast
     ? query.lt("starts_at", todayStart).order("starts_at", { ascending: false }).limit(100)
     : query.gte("starts_at", todayStart).order("starts_at", { ascending: true });
-  const [{ data: bookings }, month] = await Promise.all([
+  const [{ data: bookings }, month, { data: services }] = await Promise.all([
     query.returns<Booking[]>(),
-    supabase.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", monthStart),
+    supabase.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", monthStart).neq("status", "cancelled"),
+    supabase.from("services").select("*").order("created_at").returns<Service[]>(),
   ]);
 
   const monthCount = month.count ?? 0;
@@ -121,7 +123,13 @@ export default async function BookingsPage({
 
   return (
     <>
-      <PageTitle icon={<EventNoteIcon />} subtitle={t("subtitle")}>{t("title")}</PageTitle>
+      <PageTitle
+        icon={<EventNoteIcon />}
+        subtitle={t("subtitle")}
+        action={<ManualBookingButton services={services ?? []} />}
+      >
+        {t("title")}
+      </PageTitle>
       <Notice code={error} />
 
       {quotaReached && (

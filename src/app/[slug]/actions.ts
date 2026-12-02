@@ -1,8 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getLocale } from "next-intl/server";
 import { codeFromError } from "@/lib/messages";
+import { onBookingCreated } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createBooking(formData: FormData) {
@@ -26,6 +28,8 @@ export async function createBooking(formData: FormData) {
     redirect(`/${encodeURIComponent(slug)}?${q}`);
   }
 
-  // TODO(email): booking confirmation to customer and provider (SPEC 3.3).
+  // LINE + email to the provider and a confirmation email to the customer,
+  // after the response is sent.
+  after(() => onBookingCreated(token as string));
   redirect(`/b/${token}`);
 }

@@ -28,7 +28,7 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const loggedIn = !!data?.claims;
-  const needsLogin = pathname.startsWith("/dashboard") || pathname === "/onboarding";
+  const needsLogin = pathname.startsWith("/dashboard") || pathname === "/onboarding" || pathname === "/reset-password";
   const authPage = pathname === "/login" || pathname === "/signup";
 
   const redirectTo = (target: string) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeSlots, type SlotInput } from "./slots";
+import { computeSlotGrid, computeSlots, type SlotInput } from "./slots";
 import { formatDateTime, formatTime } from "./time";
 
 // 2026-12-07 is a Monday.
@@ -40,6 +40,12 @@ describe("computeSlots", () => {
     expect(times({ ...base, busy, bufferMinutes: 15 })).toEqual(["12:00"]);
     expect(times({ ...base, busy: [{ ...busy[0], start: "2026-12-07T11:15:00+08:00" }], bufferMinutes: 15 }))
       .toEqual(["10:00", "12:00"]);
+  });
+
+  it("keeps booked times on the grid, marked as booked", () => {
+    const busy = [{ start: "2026-12-07T11:00:00+08:00", end: "2026-12-07T12:00:00+08:00" }];
+    const grid = computeSlotGrid({ ...base, busy }).map((s) => `${formatTime(s.start)}${s.booked ? "x" : ""}`);
+    expect(grid).toEqual(["10:00", "10:30x", "11:00x", "11:30x", "12:00"]);
   });
 
   it("blocks time off", () => {

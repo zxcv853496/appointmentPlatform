@@ -45,6 +45,34 @@ npm run dev
 - 網址不帶語系前綴；語系依序取 `NEXT_LOCALE` cookie → 瀏覽器首選語言為英文時用英文 → 繁體中文。
 - 工作者切換語系時會寫入 `providers.locale`，預約者下單時的語系寫入 `bookings.locale`，供之後寄信使用。
 
+## Email（Resend）
+
+- 預約成功時寄信給預約者（附專屬連結），並通知工作者。寄信在回應送出後執行，失敗只記錄 log。
+- 環境變數：`RESEND_API_KEY`、`SUPABASE_SERVICE_ROLE_KEY`（讀取預約與工作者 Email），選填 `EMAIL_FROM`。
+- 尚未在 Resend 驗證網域前，只能寄到 Resend 帳號本人的信箱；驗證網域後把 `EMAIL_FROM` 改成該網域的地址。
+
+## 忘記密碼
+
+Supabase 後台 Authentication → URL Configuration 的 Redirect URLs 要加入
+`http://localhost:3000/**` 與正式網域（例如 `https://<網域>/**`），重設密碼信的連結才會導回 `/auth/confirm`。
+
+## LINE 通知（工作者）
+
+平台用一個 LINE 官方帳號，把新預約、客人回報轉帳、客人取消即時推播給工作者。
+
+1. 在 [LINE Developers](https://developers.line.biz/) 建立 Provider 與 **Messaging API** channel（會同時建立官方帳號）。
+2. Channel 設定：
+   - Webhook URL：`https://<你的網域>/api/line/webhook`，打開「Use webhook」，按 Verify 應回應成功。
+   - 在 LINE Official Account Manager 關閉「自動回應訊息」與「加入好友的歡迎訊息」（由平台回覆）。
+3. 環境變數（`.env.local` 與 Vercel）：`LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`（長期）、`NEXT_PUBLIC_LINE_BOT_BASIC_ID`（例如 `@123abcde`）、`SUPABASE_SERVICE_ROLE_KEY`。
+4. 工作者在「設定 → LINE 通知」加好友、產生 8 碼綁定碼（15 分鐘有效）並傳給官方帳號即完成連結；封鎖官方帳號會自動解除。
+
+注意：
+
+- Webhook 必須是公開的 HTTPS 網址，本機 `localhost` 收不到；本機測試可用 ngrok / cloudflared 之類的通道，或部署到 Vercel 後測試。
+- 推播（push）會計入官方帳號每月訊息額度，整個平台共用；回覆（reply）不計入。用量變大時要升級官方帳號方案。
+- 推播失敗不會影響預約流程（在回應送出後才執行），錯誤只記錄在伺服器 log。
+
 ## 資料庫重點
 
 - 首頁候補名單寫入 `waitlist`（只能透過 `join_waitlist`，同一 Email 只保留一筆），從 Supabase 後台查看。

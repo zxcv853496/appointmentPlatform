@@ -34,6 +34,9 @@ export default async function LoginPage({
       <ValidatedForm action={login} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <FormTextField name="email" type="email" label={t("email")} required autoComplete="email" autoFocus />
         <FormTextField name="password" type="password" label={t("password")} required autoComplete="current-password" />
+        <MuiLink component={Link} href="/forgot-password" variant="body2" sx={{ alignSelf: "flex-end", mt: -1 }}>
+          {t("forgotLink")}
+        </MuiLink>
         <SubmitButton variant="contained" size="large">
           {c("login")}
         </SubmitButton>

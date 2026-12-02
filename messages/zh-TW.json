@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "預約管理",
+    "name": "約好",
     "tagline": "3 分鐘開好預約頁，訂金防放鳥。",
     "poweredBy": "使用「{name}」建立你的預約頁"
   },
@@ -40,7 +40,13 @@
     "check_email": "確認信已寄出，請到信箱點連結完成註冊。",
     "saved": "已儲存。",
     "waitlist_ok": "已收到，謝謝！開放試用時會寄信通知你。",
-    "unknown": "發生錯誤，請稍後再試。"
+    "unknown": "發生錯誤，請稍後再試。",
+    "outside_booking_window": "這個日期超出店家開放預約的期間，請選較近的日期。",
+    "too_soon": "這個時段太近了，店家需要提前預約，請選晚一點的時段。",
+    "reset_sent": "如果這個 Email 有註冊，重設密碼的信已經寄出，請到信箱查看。",
+    "reset_failed": "密碼更新失敗，請重新申請重設密碼。",
+    "password_updated": "密碼已更新。",
+    "link_expired": "連結已失效或已使用過，請重新操作一次。"
   },
   "status": {
     "pending_payment": "待付款",
@@ -222,15 +228,26 @@
     "noAccount": "還沒有帳號？",
     "hasAccount": "已經有帳號？",
     "emailHelp": "用來登入與接收預約通知",
-    "passwordHelp": "至少 8 個字元"
+    "passwordHelp": "至少 8 個字元",
+    "forgotLink": "忘記密碼？",
+    "forgotTitle": "忘記密碼",
+    "forgotSubtitle": "輸入註冊的 Email，我們會寄重設密碼的連結給你。",
+    "backToLogin": "回到登入",
+    "sendReset": "寄送重設連結",
+    "resetTitle": "設定新密碼",
+    "resetSubtitle": "請輸入新的密碼。",
+    "newPasswordLabel": "新密碼",
+    "confirmPassword": "再輸入一次新密碼",
+    "saveNewPassword": "儲存新密碼",
+    "agree": "註冊即表示你同意<terms>服務條款</terms>與<privacy>隱私權政策</privacy>。"
   },
   "onboarding": {
     "title": "設定你的預約連結",
-    "subtitle": "客人會從這個網址預約，建議用你的 IG 帳號名稱。",
+    "subtitle": "客人會從這個網址預約。已幫你產生一組隨機網址，也可以改成好記的名稱，例如 IG 帳號。",
     "displayName": "顯示名稱（預約頁標題）",
     "displayNamePlaceholder": "Amy 美甲工作室",
     "slug": "預約網址",
-    "slugHelp": "3–32 個字元，只能用小寫英文、數字、連字號，開頭結尾不能是連字號",
+    "slugHelp": "3–32 個小寫英文、數字或連字號；留空會自動產生隨機網址",
     "note": "之後可以在設定頁修改，但改了之後舊連結會失效。",
     "submit": "建立"
   },
@@ -338,7 +355,7 @@
     "addTimeOff": "新增休假",
     "subtitle": "預約頁資訊、預約規則、營業時間與休假。",
     "displayNameHelp": "顯示在預約頁最上方",
-    "slugHelp": "修改後舊連結會失效，記得更新 IG 簡介",
+    "slugHelp": "修改後舊連結會失效，記得更新 IG 簡介；留空會自動產生隨機網址",
     "rulesHelp": "影響客人能選的時段與付款、取消期限。",
     "bufferHelp": "兩個預約之間預留的整理時間",
     "paymentDeadlineHelp": "預約後幾小時內要付款，最多 168 小時",
@@ -348,7 +365,31 @@
     "open": "開始",
     "close": "結束",
     "timeOffHelp": "休假期間的日期不會出現在預約頁。",
-    "toHelp": "只休一天可以留空"
+    "toHelp": "只休一天可以留空",
+    "bookingWindow": "可預約期間",
+    "bookingWindowHelp": "客人最遠可以預約到幾天後，預設 90 天（約 3 個月），最多 365 天",
+    "daysUnit": "天",
+    "line": {
+      "title": "LINE 通知",
+      "subtitle": "有新預約、客人回報轉帳或取消時，立刻用 LINE 通知你。",
+      "notConfigured": "平台尚未設定 LINE 官方帳號，暫時無法使用。",
+      "linked": "已連結 LINE",
+      "linkedHelp": "新預約、客人回報轉帳、客人取消時，會傳 LINE 給你。",
+      "sendTest": "傳送測試訊息",
+      "testSent": "已傳送，請查看 LINE",
+      "testFailed": "傳送失敗，請稍後再試",
+      "unlink": "解除連結",
+      "step1": "加入平台的 LINE 官方帳號好友",
+      "addFriend": "加入好友",
+      "step2": "產生綁定碼，在 LINE 對話中傳送給官方帳號",
+      "createCode": "產生綁定碼",
+      "expires": "{time} 前有效",
+      "codeFailed": "無法產生綁定碼，請稍後再試",
+      "step3": "LINE 回覆「已連結」後，按下方按鈕重新檢查",
+      "checkAgain": "重新檢查"
+    },
+    "minNotice": "最晚提前預約",
+    "minNoticeHelp": "客人至少要提前幾小時預約，預設 2 小時，0 表示不限制"
   },
   "booking": {
     "steps": {
@@ -394,7 +435,11 @@
       "details": "填寫資料",
       "pickDate": "尚未選擇日期"
     },
-    "privacy": "你的資料只會提供給這位店家，用於聯絡與預約通知。"
+    "privacy": "你的資料只會提供給這位店家，用於聯絡與預約通知。",
+    "slotBooked": "已預約",
+    "periodFull": "已約滿",
+    "metaTitle": "{name}｜線上預約",
+    "metaDescription": "在「{name}」線上預約，免註冊，選好時段就完成。"
   },
   "customer": {
     "title": "預約明細",
@@ -448,7 +493,8 @@
     "depositRequired": "選擇「收訂金」時要填訂金金額",
     "depositTooHigh": "訂金不能高於服務金額",
     "timeRange": "結束時間要晚於開始時間",
-    "dateRange": "結束日期不能早於開始日期"
+    "dateRange": "結束日期不能早於開始日期",
+    "passwordMismatch": "兩次輸入的密碼不一樣"
   },
   "overview": {
     "title": "總覽",
@@ -477,6 +523,120 @@
     "topServicesSubtitle": "近 {months} 個月已完成預約的營收",
     "upcomingTitle": "接下來的預約",
     "upcomingEmpty": "目前沒有接下來的預約",
-    "viewAll": "查看全部預約"
+    "viewAll": "查看全部預約",
+    "share": {
+      "title": "我的預約連結",
+      "subtitle": "貼在 IG 簡介，或印出 QR Code 放在店裡。",
+      "qrAlt": "預約頁 QR Code",
+      "copy": "複製連結",
+      "copied": "已複製",
+      "download": "下載 QR Code",
+      "open": "打開預約頁",
+      "hint": "建議同時放在 IG 簡介的連結和限動的連結貼圖。"
+    },
+    "setup": {
+      "title": "開始接單前的設定",
+      "subtitle": "完成這幾步，客人就能從你的連結預約。",
+      "steps": {
+        "service": {
+          "title": "新增服務項目",
+          "hint": "至少上架一個服務，預約頁才有東西可以選"
+        },
+        "hours": {
+          "title": "設定營業時間",
+          "hint": "沒有營業時間的話，預約頁不會出現任何日期"
+        },
+        "bank": {
+          "title": "填寫收款帳戶",
+          "hint": "有收訂金的服務，客人需要知道要轉到哪裡"
+        },
+        "line": {
+          "title": "連結 LINE 通知",
+          "hint": "有新預約時立刻收到 LINE"
+        },
+        "share": {
+          "title": "分享預約連結",
+          "hint": "複製連結貼到 IG 簡介，或下載 QR Code"
+        }
+      }
+    }
+  },
+  "line": {
+    "welcome": "感謝加入「約好」通知！\n請到後台「設定 → LINE 通知」產生綁定碼，並在這裡傳送，就能即時收到新預約通知。\n\nThanks for adding Yuehao! Send the link code from Settings → LINE notifications to connect.",
+    "help": "請傳送後台「設定 → LINE 通知」顯示的 8 碼綁定碼來完成連結。\nSend the 8-character link code shown in Settings → LINE notifications.",
+    "codeInvalid": "綁定碼錯誤或已過期，請回後台重新產生。\nThis code is wrong or has expired. Please create a new one.",
+    "linked": "✅ 已連結「{name}」！之後有新預約、客人回報轉帳或取消時，會在這裡即時通知你。",
+    "test": "這是一則測試訊息：「{name}」的 LINE 通知運作正常 👍",
+    "today": "（今天）",
+    "created": {
+      "title": "🔔 新預約",
+      "awaitingPayment": "待付款 {amount}，期限 {due}",
+      "confirmed": "不需預付，已確認"
+    },
+    "reported": {
+      "title": "💸 {name} 已回報轉帳（末五碼 {last5}）",
+      "action": "請到後台確認收款"
+    },
+    "cancelled": {
+      "title": "❌ {name} 取消了預約"
+    },
+    "expired": {
+      "title": "⌛ {name} 逾期未付款，預約已自動取消"
+    }
+  },
+  "email": {
+    "studio": "店家",
+    "service": "服務",
+    "time": "時間",
+    "total": "總金額",
+    "payNow": "需先轉帳",
+    "payBy": "付款期限",
+    "bank": "轉帳帳戶",
+    "customerName": "預約者",
+    "payment": "付款",
+    "footer": "這封信由「{brand}」自動寄出，請勿直接回覆。",
+    "customer": {
+      "subject": "預約明細｜{studio} {time}",
+      "titleUnpaid": "預約已送出，請完成付款",
+      "titleConfirmed": "預約成功！",
+      "intro": "{name} 你好，你在「{studio}」的預約資料如下。",
+      "noteUnpaid": "請在付款期限前轉帳，逾期未付款預約會自動取消。轉帳後可以在預約頁回報末五碼。有問題請透過 IG 聯絡店家。",
+      "noteContact": "有問題請透過 IG 聯絡店家。需要取消的話，可以在預約頁自行取消。",
+      "button": "查看我的預約"
+    },
+    "provider": {
+      "subject": "新預約：{name}｜{time}",
+      "title": "你有一筆新預約",
+      "intro": "以下是這筆預約的資料，可以到後台查看與確認收款。",
+      "button": "前往預約管理",
+      "awaiting": "待付款 {amount}",
+      "noPayment": "不需預付，已確認"
+    }
+  },
+  "manual": {
+    "button": "新增預約",
+    "title": "手動新增預約",
+    "help": "用於 IG 私訊或現場的客人。手動新增的預約直接是「已確認」，不需付款流程，也不會寄通知。",
+    "service": "服務",
+    "date": "日期",
+    "time": "開始時間",
+    "email": "Email（選填）",
+    "emailHelp": "沒有可以不填",
+    "submit": "新增",
+    "created": "已新增預約"
+  },
+  "legal": {
+    "privacy": "隱私權政策",
+    "terms": "服務條款",
+    "draftNotice": "此為測試期間的草稿版本，正式收費前會請專業人士審閱並更新。"
+  },
+  "errors": {
+    "notFoundTitle": "找不到這個頁面",
+    "notFoundBody": "網址可能打錯了，或這個預約頁已經不存在。",
+    "backHome": "回到首頁",
+    "errorTitle": "發生了一點問題",
+    "errorBody": "請稍後再試一次。如果一直發生，請聯絡我們。",
+    "retry": "再試一次",
+    "reference": "錯誤代碼：{id}"
   }
 }

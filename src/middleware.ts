@@ -7,5 +7,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Only routes that need the provider session; public booking pages skip it.
-  matcher: ["/dashboard/:path*", "/onboarding", "/login", "/signup", "/auth/:path*"],
+  matcher: ["/dashboard/:path*", "/onboarding", "/login", "/signup", "/reset-password", "/auth/:path*"],
 };

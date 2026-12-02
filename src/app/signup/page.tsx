@@ -1,4 +1,5 @@
 import MuiLink from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signup } from "@/app/auth/actions";
@@ -49,6 +50,20 @@ export default async function SignupPage({
           helperText={t("passwordHelp")}
           slotProps={{ htmlInput: { minLength: 8 } }}
         />
+        <Typography variant="caption" color="text.secondary">
+          {t.rich("agree", {
+            terms: (chunks) => (
+              <MuiLink component={Link} href="/terms" target="_blank">
+                {chunks}
+              </MuiLink>
+            ),
+            privacy: (chunks) => (
+              <MuiLink component={Link} href="/privacy" target="_blank">
+                {chunks}
+              </MuiLink>
+            ),
+          })}
+        </Typography>
         <SubmitButton variant="contained" size="large">
           {c("signup")}
         </SubmitButton>

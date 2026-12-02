@@ -45,8 +45,8 @@ type Props = {
   time?: string;
   /** Dates (YYYY-MM-DD, Taipei) that still have at least one slot for the chosen service. */
   openDates: string[];
-  /** ISO start times for the chosen date. */
-  slots: string[];
+  /** Start times (ISO) for the chosen date; booked ones are shown greyed out. */
+  slots: { start: string; booked: boolean }[];
   firstDate: string;
   lastDate: string;
   daysAhead: number;
@@ -145,7 +145,9 @@ export function BookingFlow(props: Props) {
   const [pending, startTransition] = useTransition();
 
   const service = services.find((s) => s.id === serviceId);
-  const chosen = slots.find((s) => s === time);
+  // Only an open slot can be the chosen one, even if the URL names a booked time.
+  const chosen = slots.find((s) => s.start === time && !s.booked)?.start;
+  const openCount = slots.filter((s) => !s.booked).length;
 
   const go = (q: Record<string, string | undefined>) => {
     const params = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1]));
@@ -280,14 +282,15 @@ export function BookingFlow(props: Props) {
                   <Typography color="text.secondary" sx={{ mb: 2 }}>
                     {formatDateLabel(date, locale)}
                   </Typography>
-                  {slots.length === 0 && <Typography color="text.secondary">{t("booking.noSlots")}</Typography>}
+                  {openCount === 0 && <Typography color="text.secondary">{t("booking.noSlots")}</Typography>}
                   <Stack spacing={2.5}>
                     {PERIODS.map(({ key, from, to, Icon }) => {
                       const inPeriod = slots.filter((s) => {
-                        const hour = Number(formatTime(s).slice(0, 2));
+                        const hour = Number(formatTime(s.start).slice(0, 2));
                         return hour >= from && hour < to;
                       });
                       if (inPeriod.length === 0) return null;
+                      const left = inPeriod.filter((s) => !s.booked).length;
                       return (
                         <Box key={key}>
                           <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
@@ -298,22 +301,50 @@ export function BookingFlow(props: Props) {
                             <Chip
                               size="small"
                               variant="outlined"
-                              label={t("booking.slotsLeft", { count: inPeriod.length })}
+                              label={left > 0 ? t("booking.slotsLeft", { count: left }) : t("booking.periodFull")}
                               sx={{ height: 22, fontSize: "0.75rem" }}
                             />
                           </Stack>
                           <Grid container spacing={1}>
                             {inPeriod.map((s) => (
-                              <Grid key={s} size={{ xs: 4, sm: 3 }}>
-                                <Button
-                                  fullWidth
-                                  variant={s === chosen ? "contained" : "outlined"}
-                                  onClick={() => go({ service: service.id, date, time: s })}
-                                  disabled={pending}
-                                  aria-pressed={s === chosen}
-                                >
-                                  {formatTime(s)}
-                                </Button>
+                              <Grid key={s.start} size={{ xs: 4, sm: 3 }}>
+                                {s.booked ? (
+                                  // Taken: greyed out and not clickable, with a short label.
+                                  <Button
+                                    fullWidth
+                                    variant="outlined"
+                                    disabled
+                                    aria-label={`${formatTime(s.start)} ${t("booking.slotBooked")}`}
+                                    sx={{
+                                      flexDirection: "column",
+                                      lineHeight: 1.2,
+                                      minHeight: 52,
+                                      "&.Mui-disabled": {
+                                        color: "text.disabled",
+                                        bgcolor: "#f3efed",
+                                        borderColor: "#e6dedb",
+                                      },
+                                    }}
+                                  >
+                                    <Box component="span" sx={{ textDecoration: "line-through" }}>
+                                      {formatTime(s.start)}
+                                    </Box>
+                                    <Box component="span" sx={{ fontSize: "0.7rem", fontWeight: 500 }}>
+                                      {t("booking.slotBooked")}
+                                    </Box>
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    fullWidth
+                                    variant={s.start === chosen ? "contained" : "outlined"}
+                                    onClick={() => go({ service: service.id, date, time: s.start })}
+                                    disabled={pending}
+                                    aria-pressed={s.start === chosen}
+                                    sx={{ minHeight: 52 }}
+                                  >
+                                    {formatTime(s.start)}
+                                  </Button>
+                                )}
                               </Grid>
                             ))}
                           </Grid>

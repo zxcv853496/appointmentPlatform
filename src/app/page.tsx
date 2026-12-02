@@ -26,6 +26,7 @@ import { getTranslations } from "next-intl/server";
 import { PhoneMockup } from "@/components/home/PhoneMockup";
 import { WaitlistForm } from "@/components/home/WaitlistForm";
 import { Notice } from "@/components/Notice";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PLAN_LIMIT, PLAN_PRICE, PLANS } from "@/lib/types";
 
@@ -331,6 +332,7 @@ export default async function Home({
           </Container>
         </Box>
       </main>
+      <SiteFooter />
     </>
   );
 }
