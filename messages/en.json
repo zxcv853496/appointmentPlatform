@@ -46,7 +46,13 @@
     "reset_sent": "If this email is registered, we have sent a password reset link. Check your inbox.",
     "reset_failed": "Could not update your password. Please request a new reset link.",
     "password_updated": "Password updated.",
-    "link_expired": "This link has expired or was already used. Please try again."
+    "link_expired": "This link has expired or was already used. Please try again.",
+    "oauth_failed": "LINE / Google sign-in did not finish. Please try again.",
+    "oauth_cancelled": "Sign-in was cancelled.",
+    "oauth_no_email": "Your LINE account did not share an email, so we could not create an account. Booking notifications go to email; please sign up with email or Google.",
+    "current_password_wrong": "Your current password is incorrect.",
+    "same_password": "The new password must be different from your current one.",
+    "password_failed": "Could not update your password. Please try again later."
   },
   "status": {
     "pending_payment": "Awaiting payment",
@@ -239,7 +245,12 @@
     "newPasswordLabel": "New password",
     "confirmPassword": "Repeat new password",
     "saveNewPassword": "Save new password",
-    "agree": "By signing up you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
+    "agree": "By signing up you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
+    "continueWithLine": "Continue with LINE",
+    "continueWithGoogle": "Continue with Google",
+    "orEmail": "or use email",
+    "agreeContinue": "By continuing you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
+    "signupWithEmail": "Sign up with email instead"
   },
   "onboarding": {
     "title": "Set up your booking link",
@@ -386,12 +397,33 @@
     "bookingWindow": "Booking window",
     "bookingWindowHelp": "How far ahead clients can book. Default 90 days (about 3 months), up to 365",
     "daysUnit": "days",
+    "account": {
+      "title": "Account",
+      "subtitle": "How you log in, and your password.",
+      "email": "Login email",
+      "methods": "Login methods",
+      "method": {
+        "password": "Email and password",
+        "google": "Google",
+        "line": "LINE"
+      },
+      "setTitle": "Set a password",
+      "setHelp": "You only log in with Google or LINE now. With a password you can also log in with your login email.",
+      "changeTitle": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "passwordHelp": "At least 8 characters",
+      "confirmPassword": "Repeat new password",
+      "setButton": "Set password",
+      "changeButton": "Change password"
+    },
     "line": {
       "title": "LINE notifications",
       "subtitle": "Get a LINE message the moment a booking comes in, a transfer is reported or a client cancels.",
       "notConfigured": "The platform's LINE Official Account isn't set up yet.",
       "linked": "LINE connected",
       "linkedHelp": "You'll get a LINE message for new bookings, reported transfers and cancellations.",
+      "autoLinkedHelp": "Linked automatically through your LINE sign-in. You get a LINE message for new bookings, reported transfers and cancellations.",
       "sendTest": "Send a test message",
       "testSent": "Sent. Check LINE",
       "testFailed": "Couldn't send. Please try again later",

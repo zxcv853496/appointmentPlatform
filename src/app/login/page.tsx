@@ -1,3 +1,4 @@
+import Button from "@mui/material/Button";
 import MuiLink from "@mui/material/Link";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -6,6 +7,7 @@ import { AuthShell } from "@/components/AuthShell";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
+import { OAuthButtons } from "@/components/OAuthButtons";
 
 export default async function LoginPage({
   searchParams,
@@ -30,7 +32,13 @@ export default async function LoginPage({
       }
     >
       <Notice code={error} />
+      {error === "oauth_no_email" && (
+        <Button component={Link} href="/signup" variant="outlined" fullWidth sx={{ mt: -1, mb: 2 }}>
+          {t("signupWithEmail")}
+        </Button>
+      )}
       <Notice code={notice} ok />
+      <OAuthButtons />
       <ValidatedForm action={login} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <FormTextField name="email" type="email" label={t("email")} required autoComplete="email" autoFocus />
         <FormTextField name="password" type="password" label={t("password")} required autoComplete="current-password" />

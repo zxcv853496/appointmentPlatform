@@ -7,7 +7,9 @@ import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
 import { requireUser } from "@/lib/auth";
+import { autoLinkLine } from "@/lib/line-autolink";
 import { codeFromError } from "@/lib/messages";
+import { profileName } from "@/lib/oauth";
 import { randomSlug, SLUG_PATTERN, withSlug } from "@/lib/slug";
 
 async function createProvider(formData: FormData) {
@@ -20,6 +22,8 @@ async function createProvider(formData: FormData) {
     supabase.from("providers").insert({ id: userId, slug, display_name: displayName, locale }),
   );
   if (error) redirect(`/onboarding?error=${codeFromError(error)}`);
+  // Signed up with LINE and added the official account on the consent screen: notifications are ready.
+  await autoLinkLine(supabase);
   redirect("/dashboard/services");
 }
 
@@ -37,6 +41,9 @@ export default async function OnboardingPage({
   const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
   // Pre-filled random URL; the provider can keep it or type their own.
   const suggestedSlug = randomSlug();
+  // Google / LINE sign-ups: start from their profile name; they can change it.
+  const { data: userData } = await supabase.auth.getUser();
+  const suggestedName = profileName(userData.user?.user_metadata);
 
   return (
     <AuthShell title={t("title")} subtitle={t("subtitle")}>
@@ -50,6 +57,7 @@ export default async function OnboardingPage({
           name="display_name"
           label={t("displayName")}
           placeholder={t("displayNamePlaceholder")}
+          defaultValue={suggestedName}
           required
           autoFocus
           slotProps={{ htmlInput: { maxLength: 50 } }}

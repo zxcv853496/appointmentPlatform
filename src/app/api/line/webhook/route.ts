@@ -40,7 +40,18 @@ export async function POST(request: NextRequest) {
       const t = await getTranslations({ locale: DEFAULT_LOCALE, namespace: "line" });
 
       if (event.type === "follow") {
-        await replyMessage(event.replyToken, [{ type: "text", text: t("welcome") }]);
+        // Providers who signed in with LINE are linked as soon as they add the friend.
+        const { data } = await admin.rpc("link_line_by_follow", { p_line_user_id: userId });
+        const linked = data as { display_name: string; locale: string } | null;
+        if (linked) {
+          const tp = await getTranslations({
+            locale: isLocale(linked.locale) ? linked.locale : DEFAULT_LOCALE,
+            namespace: "line",
+          });
+          await replyMessage(event.replyToken, [{ type: "text", text: tp("linked", { name: linked.display_name }) }]);
+        } else {
+          await replyMessage(event.replyToken, [{ type: "text", text: t("welcome") }]);
+        }
         continue;
       }
 

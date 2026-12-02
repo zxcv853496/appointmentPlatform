@@ -46,7 +46,13 @@
     "reset_sent": "如果這個 Email 有註冊，重設密碼的信已經寄出，請到信箱查看。",
     "reset_failed": "密碼更新失敗，請重新申請重設密碼。",
     "password_updated": "密碼已更新。",
-    "link_expired": "連結已失效或已使用過，請重新操作一次。"
+    "link_expired": "連結已失效或已使用過，請重新操作一次。",
+    "oauth_failed": "LINE / Google 登入沒有完成，請再試一次。",
+    "oauth_cancelled": "已取消登入。",
+    "oauth_no_email": "你的 LINE 帳號沒有提供 Email，無法建立帳號。預約通知會寄到 Email，請改用 Email 或 Google 註冊。",
+    "current_password_wrong": "目前的密碼不正確。",
+    "same_password": "新密碼不能和目前的密碼相同。",
+    "password_failed": "密碼更新失敗，請稍後再試。"
   },
   "status": {
     "pending_payment": "待付款",
@@ -239,7 +245,12 @@
     "newPasswordLabel": "新密碼",
     "confirmPassword": "再輸入一次新密碼",
     "saveNewPassword": "儲存新密碼",
-    "agree": "註冊即表示你同意<terms>服務條款</terms>與<privacy>隱私權政策</privacy>。"
+    "agree": "註冊即表示你同意<terms>服務條款</terms>與<privacy>隱私權政策</privacy>。",
+    "continueWithLine": "使用 LINE 繼續",
+    "continueWithGoogle": "使用 Google 繼續",
+    "orEmail": "或使用 Email",
+    "agreeContinue": "繼續即表示你同意<terms>服務條款</terms>與<privacy>隱私權政策</privacy>。",
+    "signupWithEmail": "改用 Email 註冊"
   },
   "onboarding": {
     "title": "設定你的預約連結",
@@ -386,12 +397,33 @@
     "bookingWindow": "可預約期間",
     "bookingWindowHelp": "客人最遠可以預約到幾天後，預設 90 天（約 3 個月），最多 365 天",
     "daysUnit": "天",
+    "account": {
+      "title": "帳號",
+      "subtitle": "登入方式與密碼。",
+      "email": "登入 Email",
+      "methods": "登入方式",
+      "method": {
+        "password": "Email 與密碼",
+        "google": "Google",
+        "line": "LINE"
+      },
+      "setTitle": "設定密碼",
+      "setHelp": "你目前只用 Google 或 LINE 登入。設定密碼後，也可以用登入 Email 加密碼登入。",
+      "changeTitle": "變更密碼",
+      "currentPassword": "目前的密碼",
+      "newPassword": "新密碼",
+      "passwordHelp": "至少 8 個字元",
+      "confirmPassword": "再輸入一次新密碼",
+      "setButton": "設定密碼",
+      "changeButton": "變更密碼"
+    },
     "line": {
       "title": "LINE 通知",
       "subtitle": "有新預約、客人回報轉帳或取消時，立刻用 LINE 通知你。",
       "notConfigured": "平台尚未設定 LINE 官方帳號，暫時無法使用。",
       "linked": "已連結 LINE",
       "linkedHelp": "新預約、客人回報轉帳、客人取消時，會傳 LINE 給你。",
+      "autoLinkedHelp": "已透過 LINE 登入自動連結。新預約、客人回報轉帳、客人取消時，會傳 LINE 給你。",
       "sendTest": "傳送測試訊息",
       "testSent": "已傳送，請查看 LINE",
       "testFailed": "傳送失敗，請稍後再試",

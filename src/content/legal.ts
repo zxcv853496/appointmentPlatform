@@ -23,6 +23,7 @@ const zh: Docs = {
         heading: "我們蒐集的資料",
         items: [
           "工作者：註冊用的 Email、密碼（加密保存）、預約頁名稱與網址、服務項目、營業時間、收款帳戶資訊，以及選擇連結時的 LINE 使用者識別碼。",
+          "使用 Google 或 LINE 登入的工作者：該帳號提供的姓名、大頭貼、Email，以及 LINE 使用者識別碼。Email 用於登入與寄送預約通知；姓名只用來預先填入預約頁名稱；LINE 使用者識別碼用於登入，並在你加入平台官方帳號好友時自動連結 LINE 通知（可在設定中解除）。",
           "預約者：預約時填寫的姓名、手機、Email，預約的服務與時段，以及選填的轉帳末五碼。",
           "候補名單：Email、IG 帳號（選填）、職業類別。",
         ],
@@ -46,7 +47,7 @@ const zh: Docs = {
       {
         heading: "第三方服務",
         items: [
-          "資料存放於 Supabase；寄信使用 Resend；LINE 通知使用 LINE Messaging API。這些服務只在提供本平台功能的必要範圍內處理資料。",
+          "資料存放於 Supabase；寄信使用 Resend；Google 與 LINE 登入使用 Google 和 LINE Login；LINE 通知使用 LINE Messaging API。這些服務只在提供本平台功能的必要範圍內處理資料。",
         ],
       },
       {
@@ -111,6 +112,7 @@ const en: Docs = {
         heading: "What we collect",
         items: [
           "Providers: sign-up email, password (stored hashed), booking page name and URL, services, business hours, bank details, and a LINE user ID if you connect LINE.",
+          "Providers who log in with Google or LINE: the name, profile picture and email from that account, and the LINE user ID. The email is used to log in and send booking notifications; the name only pre-fills your booking page name; the LINE user ID is used to log in and to link LINE notifications automatically when you add the official account as a friend (you can unlink in settings).",
           "Clients: the name, mobile number and email entered when booking, the service and time booked, and the optional last 5 digits of a transfer.",
           "Waitlist: email, Instagram handle (optional) and occupation.",
         ],
@@ -134,7 +136,7 @@ const en: Docs = {
       {
         heading: "Third-party services",
         items: [
-          "Data is stored with Supabase; email is sent with Resend; LINE notifications use the LINE Messaging API. They process data only as needed to run the service.",
+          "Data is stored with Supabase; email is sent with Resend; Google and LINE log-in use Google and LINE Login; LINE notifications use the LINE Messaging API. They process data only as needed to run the service.",
         ],
       },
       {

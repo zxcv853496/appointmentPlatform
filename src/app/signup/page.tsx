@@ -1,5 +1,4 @@
 import MuiLink from "@mui/material/Link";
-import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signup } from "@/app/auth/actions";
@@ -7,6 +6,8 @@ import { AuthShell } from "@/components/AuthShell";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
+import { OAuthButtons } from "@/components/OAuthButtons";
+import { TermsNote } from "@/components/TermsNote";
 
 export default async function SignupPage({
   searchParams,
@@ -31,6 +32,7 @@ export default async function SignupPage({
       }
     >
       <Notice code={error} />
+      <OAuthButtons />
       <ValidatedForm action={signup} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <FormTextField
           name="email"
@@ -50,20 +52,7 @@ export default async function SignupPage({
           helperText={t("passwordHelp")}
           slotProps={{ htmlInput: { minLength: 8 } }}
         />
-        <Typography variant="caption" color="text.secondary">
-          {t.rich("agree", {
-            terms: (chunks) => (
-              <MuiLink component={Link} href="/terms" target="_blank">
-                {chunks}
-              </MuiLink>
-            ),
-            privacy: (chunks) => (
-              <MuiLink component={Link} href="/privacy" target="_blank">
-                {chunks}
-              </MuiLink>
-            ),
-          })}
-        </Typography>
+        <TermsNote messageKey="agree" />
         <SubmitButton variant="contained" size="large">
           {c("signup")}
         </SubmitButton>

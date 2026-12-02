@@ -49,6 +49,16 @@ export function pushMessage(to: string, messages: LineMessage[]) {
   return call("push", { to, messages });
 }
 
+/** True when the user has the official account as a friend (the profile API answers 404 otherwise). */
+export async function isFriend(userId: string): Promise<boolean> {
+  const res = await fetch(`https://api.line.me/v2/bot/profile/${encodeURIComponent(userId)}`, {
+    headers: { Authorization: `Bearer ${process.env.LINE_CHANNEL_ACCESS_TOKEN}` },
+  });
+  if (res.ok) return true;
+  if (res.status !== 404) throw new Error(`LINE profile failed: ${res.status}`);
+  return false;
+}
+
 /** "add friend" link for the official account, e.g. https://line.me/R/ti/p/@123abcde */
 export function addFriendUrl(): string | null {
   const id = process.env.NEXT_PUBLIC_LINE_BOT_BASIC_ID;

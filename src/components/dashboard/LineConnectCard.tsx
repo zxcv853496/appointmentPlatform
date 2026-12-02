@@ -51,10 +51,13 @@ function StepNumber({ n }: { n: number }) {
 export function LineConnectCard({
   configured,
   linked,
+  autoLinked = false,
   addFriendUrl,
 }: {
   configured: boolean;
   linked: boolean;
+  /** Linked from the provider's LINE sign-in rather than a link code. */
+  autoLinked?: boolean;
   addFriendUrl: string | null;
 }) {
   const t = useTranslations("settings.line");
@@ -82,7 +85,7 @@ export function LineConnectCard({
               <Typography sx={{ fontWeight: 700 }}>{t("linked")}</Typography>
             </Stack>
             <Typography variant="body2" color="text.secondary">
-              {t("linkedHelp")}
+              {autoLinked ? t("autoLinkedHelp") : t("linkedHelp")}
             </Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
               <Button
