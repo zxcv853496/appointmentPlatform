@@ -1,7 +1,8 @@
 import type { AppLocale } from "@/i18n/config";
 
 // Display text for these values lives in messages/*.json
-// (status, cancelReason, paymentMode, home.pricing).
+// (status, cancelReason, paymentMode).
+// Plan prices (SPEC 2) are kept out of the code until pricing is announced.
 
 export type Plan = "free" | "lite" | "standard" | "unlimited";
 export type PaymentMode = "none" | "deposit" | "full";
@@ -70,9 +71,6 @@ export const PLAN_LIMIT: Record<Plan, number | null> = {
   standard: 90,
   unlimited: null,
 };
-
-/** Monthly price in NT$ (SPEC 2). */
-export const PLAN_PRICE: Record<Plan, number> = { free: 0, lite: 60, standard: 150, unlimited: 299 };
 
 /** Amount a customer pays up front for a service. */
 export function upfrontAmount(s: Pick<Service, "payment_mode" | "price" | "deposit_amount">): number {

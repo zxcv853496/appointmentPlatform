@@ -1,5 +1,4 @@
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import CheckIcon from "@mui/icons-material/Check";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -31,7 +30,6 @@ import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { siteUrl } from "@/lib/site-url";
-import { PLAN_LIMIT, PLAN_PRICE, PLANS } from "@/lib/types";
 
 const PAINS = [
   { key: "noShow", Icon: EventBusyIcon },
@@ -50,7 +48,7 @@ const FEATURES = [
   { key: "noFee", Icon: SavingsIcon },
 ] as const;
 
-const FAQ = ["q1", "q2", "q3", "q4", "q5"] as const;
+const FAQ = ["q1", "q2", "q3", "q4"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("home");
@@ -94,16 +92,7 @@ async function homeStructuredData() {
         operatingSystem: "Web",
         inLanguage: locale,
         featureList: FEATURES.map(({ key }) => `${t(`features.${key}.title`)}：${t(`features.${key}.body`)}`),
-        offers: PLANS.map((plan) => {
-          const limit = PLAN_LIMIT[plan];
-          return {
-            "@type": "Offer",
-            name: t(`pricing.${plan}`),
-            price: PLAN_PRICE[plan],
-            priceCurrency: "TWD",
-            description: limit === null ? t("pricing.unlimitedQuota") : t("pricing.quota", { count: limit }),
-          };
-        }),
+        // No `offers`: plan prices stay unpublished during the beta (SPEC 2).
       },
       {
         "@type": "HowTo",
@@ -164,13 +153,28 @@ export default async function Home({
 }) {
   const { error, notice } = await searchParams;
   const t = await getTranslations("home");
-  const c = await getTranslations("common");
 
   const structuredData = await homeStructuredData();
 
   return (
     <>
       <JsonLd data={structuredData} />
+      {/* Beta announcement, above the header so it is the first thing seen */}
+      <Box
+        role="note"
+        sx={{
+          bgcolor: "primary.main",
+          color: "primary.contrastText",
+          textAlign: "center",
+          px: 2,
+          py: 1.25,
+          fontWeight: 700,
+          fontSize: { xs: "0.9rem", sm: "1rem" },
+          lineHeight: 1.5,
+        }}
+      >
+        {t("banner")}
+      </Box>
       <SiteHeader showAuth />
       <main>
         {/* Hero */}
@@ -193,9 +197,6 @@ export default async function Home({
                     {t("hero.ctaSecondary")}
                   </Button>
                 </Stack>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                  {t("hero.note")}
-                </Typography>
               </Grid>
               <Grid size={{ xs: 12, md: 5 }}>
                 <PhoneMockup />
@@ -285,90 +286,16 @@ export default async function Home({
           </Grid>
         </Section>
 
-        {/* Pricing */}
-        <Section id="pricing" title={t("pricing.title")} subtitle={t("pricing.subtitle")} tinted>
-          <Grid container spacing={2.5}>
-            {PLANS.map((plan) => {
-              const popular = plan === "standard";
-              const limit = PLAN_LIMIT[plan];
-              const perks = [
-                t("pricing.allFeatures"),
-                limit === null ? t("pricing.unlimitedQuota") : t("pricing.quota", { count: limit }),
-                plan === "free" ? t("pricing.branding") : t("pricing.noBranding"),
-                ...(plan === "unlimited" ? [t("pricing.csv")] : []),
-              ];
-              return (
-                <Grid key={plan} size={{ xs: 12, sm: 6, md: 3 }}>
-                  <Card
-                    sx={{
-                      height: "100%",
-                      position: "relative",
-                      borderColor: popular ? "primary.main" : undefined,
-                      borderWidth: popular ? 2 : 1,
-                    }}
-                  >
-                    <CardContent sx={{ p: 3 }}>
-                      {popular && (
-                        <Chip
-                          label={t("pricing.popular")}
-                          color="primary"
-                          size="small"
-                          sx={{ position: "absolute", top: 16, right: 16 }}
-                        />
-                      )}
-                      <Typography variant="h4">{t(`pricing.${plan}`)}</Typography>
-                      <Typography sx={{ mt: 1.5, mb: 2 }}>
-                        <Box component="span" sx={{ fontSize: "2rem", fontWeight: 800 }}>
-                          {c("price", { amount: PLAN_PRICE[plan] })}
-                        </Box>{" "}
-                        <Box component="span" sx={{ color: "text.secondary" }}>
-                          {t("pricing.perMonth")}
-                        </Box>
-                      </Typography>
-                      <Stack spacing={1}>
-                        {perks.map((perk) => (
-                          <Stack key={perk} direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
-                            <CheckIcon color="primary" fontSize="small" sx={{ mt: 0.3 }} />
-                            <Typography variant="body2">{perk}</Typography>
-                          </Stack>
-                        ))}
-                      </Stack>
-                    </CardContent>
-                  </Card>
-                </Grid>
-              );
-            })}
-          </Grid>
-          <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center", mt: 3 }}>
-            {t("pricing.note")}
-          </Typography>
-
-          {/* Early bird */}
-          <Card sx={{ mt: 5, bgcolor: "primary.main", color: "primary.contrastText", border: 0 }}>
+        {/* Pricing: prices stay unpublished during the beta */}
+        <Section id="pricing" title={t("pricing.title")} tinted>
+          <Card sx={{ maxWidth: 640, mx: "auto", textAlign: "center" }}>
             <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-              <Stack
-                direction={{ xs: "column", md: "row" }}
-                spacing={3}
-                sx={{ alignItems: { md: "center" }, justifyContent: "space-between" }}
-              >
-                <Box>
-                  <Chip
-                    label={t("earlyBird.badge")}
-                    size="small"
-                    sx={{ bgcolor: "#fff", color: "primary.main", mb: 1.5, fontWeight: 700 }}
-                  />
-                  <Typography variant="h3">{t("earlyBird.title")}</Typography>
-                  <Typography sx={{ mt: 1, opacity: 0.9, maxWidth: 640 }}>{t("earlyBird.body")}</Typography>
-                </Box>
-                <Button
-                  component="a"
-                  href="#waitlist"
-                  size="large"
-                  sx={{ bgcolor: "#fff", color: "primary.main", flexShrink: 0, "&:hover": { bgcolor: "#fdf1f5" } }}
-                >
-                  {t("earlyBird.cta")}
-                </Button>
-              </Stack>
+              <Typography color="text.secondary" sx={{ fontSize: "1.05rem" }}>
+                {t("pricing.body")}
+              </Typography>
+              <Button component="a" href="#waitlist" variant="contained" size="large" sx={{ mt: 3 }}>
+                {t("pricing.cta")}
+              </Button>
             </CardContent>
           </Card>
         </Section>

@@ -88,13 +88,13 @@
     "overview": "Overview"
   },
   "home": {
+    "banner": "Everything is free during the beta. We'll let you know well before any paid plans start.",
     "hero": {
       "eyebrow": "For solo pros who take bookings on Instagram",
       "title": "Your booking page in 3 minutes.\nDeposits that stop no-shows.",
       "subtitle": "Put your booking link in your IG bio. Clients pick a time and pay a deposit without signing up. No more back-and-forth DMs.",
       "ctaPrimary": "Get started free",
-      "ctaSecondary": "Join the waitlist",
-      "note": "Everything is free during the beta"
+      "ctaSecondary": "Join the waitlist"
     },
     "mockup": {
       "studio": "Amy Nail Studio",
@@ -174,27 +174,9 @@
       }
     },
     "pricing": {
-      "title": "Plans and pricing",
-      "subtitle": "Every plan has the same features. Only the monthly booking limit differs.",
-      "perMonth": "/ month",
-      "quota": "{count} bookings per month",
-      "unlimitedQuota": "Unlimited bookings",
-      "allFeatures": "All booking features",
-      "csv": "CSV export",
-      "branding": "Branding shown on your page",
-      "noBranding": "No branding",
-      "popular": "Most popular",
-      "free": "Free",
-      "lite": "Lite",
-      "standard": "Standard",
-      "unlimited": "Unlimited",
-      "note": "All plans are free during the beta."
-    },
-    "earlyBird": {
-      "badge": "Early bird",
-      "title": "First 50 users: Standard plan for NT$99 / month",
-      "body": "Prepay your first month to get the Standard plan (90 bookings per month) at the early-bird price, locked in for 12 months.",
-      "cta": "I'm interested"
+      "title": "Pricing: announced at launch",
+      "body": "During the beta, every feature is free with unlimited bookings. We'll announce pricing before anything changes. Join the waitlist to hear first.",
+      "cta": "Tell me when pricing is out"
     },
     "faq": {
       "title": "FAQ",
@@ -213,15 +195,11 @@
       "q4": {
         "q": "Can clients reschedule?",
         "a": "Not yet. Clients can cancel before your cancellation deadline and book again."
-      },
-      "q5": {
-        "q": "What happens when I hit my monthly limit?",
-        "a": "Your page pauses new bookings for the rest of the month. Your limit resets automatically next month."
       }
     },
     "waitlist": {
       "title": "Join the waitlist",
-      "subtitle": "Be the first to know when the beta opens.",
+      "subtitle": "Be the first to know when pricing is announced or new features launch.",
       "email": "Email",
       "ig": "Instagram handle (optional)",
       "occupation": "What do you do?",
@@ -232,7 +210,6 @@
         "tutor": "Tutor / coach",
         "other": "Other"
       },
-      "earlyBird": "I'm interested in the early-bird offer (Standard plan at NT$99 / month, locked for 12 months)",
       "submit": "Join the waitlist",
       "igHelp": "Helps us see your work. Optional"
     },

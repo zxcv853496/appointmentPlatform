@@ -1,5 +1,3 @@
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
 import { getTranslations } from "next-intl/server";
 import { joinWaitlist } from "@/app/actions/waitlist";
@@ -28,7 +26,6 @@ export async function WaitlistForm() {
           </MenuItem>
         ))}
       </FormTextField>
-      <FormControlLabel control={<Checkbox name="early_bird" />} label={t("earlyBird")} />
       <SubmitButton variant="contained" size="large">
         {t("submit")}
       </SubmitButton>
