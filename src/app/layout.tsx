@@ -20,11 +20,16 @@ const notoSansTC = Noto_Sans_TC({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("brand");
   const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const title = `${t("name")}｜${t("tagline").replace(/[。.]$/, "")}`;
   return {
     metadataBase: site ? new URL(site) : undefined,
-    title: { default: t("name"), template: `%s｜${t("name")}` },
+    applicationName: t("name"),
+    title: { default: title, template: `%s｜${t("name")}` },
     description: t("tagline"),
-    openGraph: { siteName: t("name"), title: t("name"), description: t("tagline"), type: "website" },
+    openGraph: { siteName: t("name"), title, description: t("tagline"), type: "website", locale: "zh_TW" },
+    twitter: { card: "summary", title, description: t("tagline") },
+    // Google Search Console "HTML tag" ownership check; leave the env var empty to skip.
+    verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   };
 }
 

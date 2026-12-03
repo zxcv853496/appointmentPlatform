@@ -5,7 +5,7 @@ import { LEGAL } from "@/content/legal";
 import type { AppLocale } from "@/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: LEGAL[(await getLocale()) as AppLocale].privacy.title };
+  return { title: LEGAL[(await getLocale()) as AppLocale].privacy.title, alternates: { canonical: "/privacy" } };
 }
 
 export default function PrivacyPage() {

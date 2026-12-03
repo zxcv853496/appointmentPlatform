@@ -21,13 +21,16 @@ import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PhoneMockup } from "@/components/home/PhoneMockup";
+import { JsonLd } from "@/components/JsonLd";
 import { WaitlistForm } from "@/components/home/WaitlistForm";
 import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { siteUrl } from "@/lib/site-url";
 import { PLAN_LIMIT, PLAN_PRICE, PLANS } from "@/lib/types";
 
 const PAINS = [
@@ -48,6 +51,81 @@ const FEATURES = [
 ] as const;
 
 const FAQ = ["q1", "q2", "q3", "q4", "q5"] as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home");
+  const b = await getTranslations("brand");
+  const title = `${b("name")}｜${b("tagline").replace(/[。.]$/, "")}`;
+  const description = t("hero.subtitle");
+  return {
+    description,
+    alternates: { canonical: "/" },
+    // openGraph / twitter replace the layout's objects, so they carry every field.
+    openGraph: { siteName: b("name"), title, description, url: "/", type: "website", locale: "zh_TW" },
+    twitter: { card: "summary", title, description },
+  };
+}
+
+/** schema.org data built only from the copy shown on this page. */
+async function homeStructuredData() {
+  const t = await getTranslations("home");
+  const b = await getTranslations("brand");
+  const locale = await getLocale();
+  const site = siteUrl();
+  const name = b("name");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${site}/#website`,
+        url: `${site}/`,
+        name,
+        description: b("tagline"),
+        inLanguage: locale,
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${site}/#app`,
+        name,
+        url: `${site}/`,
+        description: t("hero.subtitle"),
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        inLanguage: locale,
+        featureList: FEATURES.map(({ key }) => `${t(`features.${key}.title`)}：${t(`features.${key}.body`)}`),
+        offers: PLANS.map((plan) => {
+          const limit = PLAN_LIMIT[plan];
+          return {
+            "@type": "Offer",
+            name: t(`pricing.${plan}`),
+            price: PLAN_PRICE[plan],
+            priceCurrency: "TWD",
+            description: limit === null ? t("pricing.unlimitedQuota") : t("pricing.quota", { count: limit }),
+          };
+        }),
+      },
+      {
+        "@type": "HowTo",
+        name: t("steps.title"),
+        step: STEPS.map((key, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: t(`steps.${key}.title`),
+          text: t(`steps.${key}.body`),
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((key) => ({
+          "@type": "Question",
+          name: t(`faq.${key}.q`),
+          acceptedAnswer: { "@type": "Answer", text: t(`faq.${key}.a`) },
+        })),
+      },
+    ],
+  };
+}
 
 function Section({
   id,
@@ -88,8 +166,11 @@ export default async function Home({
   const t = await getTranslations("home");
   const c = await getTranslations("common");
 
+  const structuredData = await homeStructuredData();
+
   return (
     <>
+      <JsonLd data={structuredData} />
       <SiteHeader showAuth />
       <main>
         {/* Hero */}

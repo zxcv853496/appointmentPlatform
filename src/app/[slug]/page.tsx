@@ -13,6 +13,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BookingFlow } from "@/components/booking/BookingFlow";
+import { JsonLd } from "@/components/JsonLd";
+import { siteUrl } from "@/lib/site-url";
 import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -53,9 +55,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const name = (data as BookingPage | null)?.provider.display_name;
   if (!name) return {};
   const t = await getTranslations("booking");
+  const b = await getTranslations("brand");
   const title = t("metaTitle", { name });
   const description = t("metaDescription", { name });
-  return { title, description, openGraph: { title, description, url: `/${slug}` } };
+  const url = `/${slug.toLowerCase()}`;
+  return {
+    title,
+    description,
+    // ?service= / ?date= variants of the page all point to the plain booking link.
+    alternates: { canonical: url },
+    openGraph: { siteName: b("name"), title, description, url, type: "website", locale: "zh_TW" },
+    twitter: { card: "summary", title, description },
+  };
 }
 
 // Blurred rose circles behind the header; purely decorative.
@@ -144,8 +155,26 @@ export default async function PublicBookingPage({
   const slots = date ? gridFor(date).map((s) => ({ start: s.start.toISOString(), booked: s.booked })) : [];
   const todayHours = page.business_hours.find((h) => h.weekday === weekdayOf(today));
 
+  const pageUrl = `${siteUrl()}/${provider.slug}`;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": `${pageUrl}#business`,
+    name: provider.display_name,
+    url: pageUrl,
+    description: t("booking.metaDescription", { name: provider.display_name }),
+    potentialAction: { "@type": "ReserveAction", target: pageUrl },
+    makesOffer: services.map((s) => ({
+      "@type": "Offer",
+      price: s.price,
+      priceCurrency: "TWD",
+      itemOffered: { "@type": "Service", name: s.name },
+    })),
+  };
+
   return (
     <>
+      <JsonLd data={structuredData} />
       <SiteHeader />
       {/* Header with soft decorative circles */}
       <Box

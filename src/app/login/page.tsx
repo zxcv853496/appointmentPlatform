@@ -1,5 +1,6 @@
 import Button from "@mui/material/Button";
 import MuiLink from "@mui/material/Link";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { login } from "@/app/auth/actions";
@@ -8,6 +9,11 @@ import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { Notice } from "@/components/Notice";
 import { OAuthButtons } from "@/components/OAuthButtons";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth");
+  return { title: t("loginTitle"), description: t("loginSubtitle"), alternates: { canonical: "/login" } };
+}
 
 export default async function LoginPage({
   searchParams,
