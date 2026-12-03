@@ -31,18 +31,18 @@ export async function SiteHeader({ showAuth = false }: { showAuth?: boolean }) {
             <Typography sx={{ fontWeight: 800 }}>{t("brand.name")}</Typography>
           </Box>
           <Box sx={{ flex: 1 }} />
-          <LocaleSwitcher />
+          <LocaleSwitcher compact />
           {showAuth &&
             (loggedIn ? (
-              <Button component={Link} href="/dashboard" variant="contained">
+              <Button component={Link} href="/dashboard" variant="contained" sx={{ whiteSpace: "nowrap" }}>
                 {t("common.goDashboard")}
               </Button>
             ) : (
               <>
-                <Button component={Link} href="/login" sx={{ display: { xs: "none", sm: "inline-flex" } }}>
+                <Button component={Link} href="/login" sx={{ minWidth: 0, whiteSpace: "nowrap" }}>
                   {t("common.login")}
                 </Button>
-                <Button component={Link} href="/signup" variant="contained">
+                <Button component={Link} href="/signup" variant="contained" sx={{ whiteSpace: "nowrap" }}>
                   {t("common.signup")}
                 </Button>
               </>
