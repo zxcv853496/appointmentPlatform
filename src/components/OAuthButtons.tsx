@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
+import Typography from "@mui/material/Typography";
 import { getTranslations } from "next-intl/server";
 import { signInWithProvider } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/form/SubmitButton";
@@ -58,6 +59,13 @@ export async function OAuthButtons() {
               {t("continueWithGoogle")}
             </SubmitButton>
           </form>
+        )}
+        {providers.includes("line") && (
+          // LINE is matched to an existing account by LINE user id or email, and a
+          // Google / email account usually has a different email than LINE.
+          <Typography variant="caption" color="text.secondary">
+            {t("lineLoginHint")}
+          </Typography>
         )}
         {/* A first Google / LINE sign-in creates the account, so this shows on the login page too. */}
         <TermsNote messageKey="agreeContinue" />

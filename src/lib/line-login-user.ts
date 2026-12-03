@@ -4,17 +4,32 @@ import type { LineProfile } from "@/lib/line-login";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Finds or creates the Supabase user for a verified LINE profile (matched by email,
- * like Supabase links Google sign-ins) and returns a one-time magic-link token hash
- * that the caller turns into a session with verifyOtp. No email is sent.
+ * Finds or creates the Supabase user for a verified LINE profile and returns a
+ * one-time magic-link token hash that the caller turns into a session with
+ * verifyOtp. No email is sent.
+ *
+ * The user is found by LINE user id first (whoever signed in with this LINE
+ * account, or linked it on the account page), since a provider who signed up with
+ * Google usually has a different email on LINE. Otherwise by email, like Supabase
+ * links Google sign-ins, or a new user is created.
  *
  * The LINE user id goes in app_metadata.line_user_id (only the service role can
  * write it). New users get password_set: false, since Supabase gives them an
  * "email" identity even though they have no password.
  */
 export async function lineSignInTokenHash(profile: LineProfile & { email: string }): Promise<string> {
-  const admin = createAdminClient().auth.admin;
+  const client = createAdminClient();
+  const admin = client.auth.admin;
   const { sub, email, name, picture } = profile;
+
+  const found = await client.rpc("find_user_for_line_login", { p_line_user_id: sub });
+  if (found.error) throw found.error;
+  const match = (found.data as { id: string; email: string }[] | null)?.[0];
+  if (match) {
+    const link = await admin.generateLink({ type: "magiclink", email: match.email });
+    if (link.error) throw link.error;
+    return link.data.properties.hashed_token;
+  }
 
   const created = await admin.createUser({
     email,
@@ -47,4 +62,16 @@ export async function lineSignInTokenHash(profile: LineProfile & { email: string
   }
 
   return link.data.properties.hashed_token;
+}
+
+/**
+ * Account page: links LINE sign-in to a signed-in user (moving it off any other
+ * account that had it), or unlinks it with null. LINE notifications are separate.
+ */
+export async function setLineLogin(userId: string, lineUserId: string | null): Promise<void> {
+  const { error } = await createAdminClient().rpc("set_line_login", {
+    p_user_id: userId,
+    p_line_user_id: lineUserId,
+  });
+  if (error) throw error;
 }

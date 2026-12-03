@@ -17,11 +17,19 @@ describe("login state", () => {
     expect(decodeLoginState(encodeLoginState(s))).toEqual(s);
   });
 
+  it("keeps the account-page link mode", () => {
+    const s = newLoginState(true);
+    expect(s.link).toBe(true);
+    expect(decodeLoginState(encodeLoginState(s))).toEqual(s);
+    expect(decodeLoginState(encodeLoginState(newLoginState()))?.link).toBeUndefined();
+  });
+
   it("rejects a missing or malformed cookie", () => {
     expect(decodeLoginState(undefined)).toBeNull();
     expect(decodeLoginState("")).toBeNull();
     expect(decodeLoginState("onlystate")).toBeNull();
     expect(decodeLoginState("a.b.c")).toBeNull();
+    expect(decodeLoginState("a.b.link.d")).toBeNull();
   });
 });
 

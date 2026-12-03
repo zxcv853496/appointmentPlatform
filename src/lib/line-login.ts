@@ -23,19 +23,24 @@ export function lineLoginRedirectUri(): string {
   return `${process.env.NEXT_PUBLIC_SITE_URL}/auth/line/callback`;
 }
 
-export type LoginState = { state: string; nonce: string };
+/** link: started from the account page to link LINE sign-in to the signed-in user. */
+export type LoginState = { state: string; nonce: string; link?: true };
 
-export function newLoginState(): LoginState {
-  return { state: randomBytes(16).toString("base64url"), nonce: randomBytes(16).toString("base64url") };
+export function newLoginState(link = false): LoginState {
+  const state = randomBytes(16).toString("base64url");
+  const nonce = randomBytes(16).toString("base64url");
+  return link ? { state, nonce, link: true } : { state, nonce };
 }
 
-export function encodeLoginState({ state, nonce }: LoginState): string {
-  return `${state}.${nonce}`;
+export function encodeLoginState({ state, nonce, link }: LoginState): string {
+  return link ? `${state}.${nonce}.link` : `${state}.${nonce}`;
 }
 
 export function decodeLoginState(value: string | undefined): LoginState | null {
-  const [state, nonce, ...rest] = (value ?? "").split(".");
-  return state && nonce && rest.length === 0 ? { state, nonce } : null;
+  const [state, nonce, mode, ...rest] = (value ?? "").split(".");
+  if (!state || !nonce || rest.length > 0) return null;
+  if (mode === undefined) return { state, nonce };
+  return mode === "link" ? { state, nonce, link: true } : null;
 }
 
 /** LINE's consent page. bot_prompt=normal adds an "add the official account" checkbox. */

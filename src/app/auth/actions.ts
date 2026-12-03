@@ -11,7 +11,8 @@ import {
   lineLoginRedirectUri,
   newLoginState,
 } from "@/lib/line-login";
-import { enabledOAuthProviders, hasPassword, isOAuthKey } from "@/lib/oauth";
+import { setLineLogin } from "@/lib/line-login-user";
+import { enabledOAuthProviders, hasPassword, isOAuthKey, lineUserIdOf, loginMethods } from "@/lib/oauth";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -66,13 +67,16 @@ export async function signInWithProvider(formData: FormData) {
   redirect(data.url);
 }
 
-/** Sends the user to LINE's consent page; LINE returns to /auth/line/callback. */
-async function startLineLogin(): Promise<never> {
+/**
+ * Sends the user to LINE's consent page; LINE returns to /auth/line/callback.
+ * link: from the account page, to link LINE sign-in to the signed-in user.
+ */
+async function startLineLogin(link = false): Promise<never> {
   if (!lineLoginConfigured()) {
     console.error("[line login] LINE_LOGIN_CHANNEL_ID / LINE_LOGIN_CHANNEL_SECRET not set");
-    redirect("/login?error=oauth_failed");
+    redirect(link ? "/dashboard/account?error=oauth_failed" : "/login?error=oauth_failed");
   }
-  const loginState = newLoginState();
+  const loginState = newLoginState(link);
   (await cookies()).set(LINE_LOGIN_COOKIE, encodeLoginState(loginState), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -81,6 +85,40 @@ async function startLineLogin(): Promise<never> {
     maxAge: LINE_LOGIN_COOKIE_MAX_AGE,
   });
   redirect(lineAuthorizeUrl(process.env.LINE_LOGIN_CHANNEL_ID!, lineLoginRedirectUri(), loginState));
+}
+
+/**
+ * Account page: link LINE sign-in to this account. Only here, while signed in:
+ * linking LINE notifications (a code anyone could be handed) does not grant sign-in.
+ */
+export async function linkLineLogin() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect("/login");
+  if (!enabledOAuthProviders().includes("line") || !adminConfigured()) {
+    redirect("/dashboard/account?error=oauth_failed");
+  }
+  return startLineLogin(true);
+}
+
+/** Account page: stop LINE sign-in for this account, unless it is the only way in. */
+export async function unlinkLineLogin() {
+  const page = "/dashboard/account";
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  if (!user) redirect("/login");
+  if (!lineUserIdOf(user)) redirect(page);
+  if (!loginMethods(user).some((m) => m !== "line")) redirect(`${page}?error=line_only_login`);
+  if (!adminConfigured()) redirect(`${page}?error=unknown`);
+
+  try {
+    await setLineLogin(user.id, null);
+  } catch (error) {
+    console.error("[line login] unlink error:", error instanceof Error ? error.message : error);
+    redirect(`${page}?error=unknown`);
+  }
+  redirect(`${page}?notice=line_login_unlinked`);
 }
 
 /** Sends Supabase's reset email. Always says "sent" so it can't be used to probe which emails exist. */

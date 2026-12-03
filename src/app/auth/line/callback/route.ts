@@ -10,19 +10,22 @@ import {
   lineLoginRedirectUri,
   verifyLineIdToken,
 } from "@/lib/line-login";
-import { lineSignInTokenHash } from "@/lib/line-login-user";
+import { lineSignInTokenHash, setLineLogin } from "@/lib/line-login-user";
 import type { OAuthErrorCode } from "@/lib/oauth";
 import { adminConfigured } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-// LINE returns here after the consent page (see startLineLogin in app/auth/actions.ts).
+// LINE returns here after the consent page: from the login page (startLineLogin in
+// app/auth/actions.ts), or from the account page to link LINE sign-in (linkLineLogin).
 export async function GET(request: NextRequest) {
-  const fail = (code: OAuthErrorCode) => NextResponse.redirect(new URL(`/login?error=${code}`, request.url));
   const { searchParams } = request.nextUrl;
 
   const cookieStore = await cookies();
   const saved = decodeLoginState(cookieStore.get(LINE_LOGIN_COOKIE)?.value);
   cookieStore.delete({ name: LINE_LOGIN_COOKIE, path: "/auth/line" });
+
+  const back = saved?.link ? "/dashboard/account" : "/login";
+  const fail = (code: OAuthErrorCode) => NextResponse.redirect(new URL(`${back}?error=${code}`, request.url));
 
   // The state must match the one we set, so another site can't feed us its own code.
   if (!saved || searchParams.get("state") !== saved.state) {
@@ -42,6 +45,23 @@ export async function GET(request: NextRequest) {
     return fail("oauth_failed");
   }
 
+  const supabase = await createClient();
+
+  if (saved.link) {
+    // Linking needs the account the user is signed in to; LINE only proves the LINE side.
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return NextResponse.redirect(new URL("/login", request.url));
+    try {
+      const profile = await verifyLineIdToken(await exchangeLineCode(code, lineLoginRedirectUri()), saved.nonce);
+      await setLineLogin(data.user.id, profile.sub);
+    } catch (error) {
+      console.error("[line login] link:", error instanceof Error ? error.message : error);
+      return fail("oauth_failed");
+    }
+    await autoLinkLine(supabase);
+    return NextResponse.redirect(new URL("/dashboard/account?notice=line_login_linked", request.url));
+  }
+
   let tokenHash: string;
   try {
     const profile = await verifyLineIdToken(await exchangeLineCode(code, lineLoginRedirectUri()), saved.nonce);
@@ -54,7 +74,6 @@ export async function GET(request: NextRequest) {
     return fail("oauth_failed");
   }
 
-  const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
   if (error) {
     console.error("[line login] verifyOtp error:", error.status, error.code, error.message);

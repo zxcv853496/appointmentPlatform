@@ -10,7 +10,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { Notice } from "@/components/Notice";
 import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth";
-import { hasPassword, loginMethods } from "@/lib/oauth";
+import { enabledOAuthProviders, hasPassword, lineUserIdOf, loginMethods } from "@/lib/oauth";
 
 // Account settings (how the provider logs in), kept apart from the service settings.
 export default async function AccountPage({
@@ -34,7 +34,12 @@ export default async function AccountPage({
 
       <Stack spacing={3}>
         {user?.email && (
-          <AccountCard email={user.email} methods={loginMethods(user)} hasPassword={hasPassword(user)} />
+          <AccountCard
+            email={user.email}
+            methods={loginMethods(user)}
+            hasPassword={hasPassword(user)}
+            lineLogin={enabledOAuthProviders().includes("line") ? { linked: !!lineUserIdOf(user) } : null}
+          />
         )}
 
         {/* Mobile only: language and logout live in the drawer on desktop. */}

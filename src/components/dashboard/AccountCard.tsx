@@ -6,21 +6,26 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { getTranslations } from "next-intl/server";
-import { savePassword } from "@/app/auth/actions";
+import { linkLineLogin, savePassword, unlinkLineLogin } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { SectionTitle } from "@/components/PageTitle";
 import type { LoginMethod } from "@/lib/oauth";
 
-/** Login email, linked login methods, and set / change password. */
+/**
+ * Login email, linked login methods, linking LINE sign-in, and set / change password.
+ * lineLogin: null when LINE sign-in is turned off (OAUTH_PROVIDERS).
+ */
 export async function AccountCard({
   email,
   methods,
   hasPassword,
+  lineLogin,
 }: {
   email: string;
   methods: LoginMethod[];
   hasPassword: boolean;
+  lineLogin: { linked: boolean } | null;
 }) {
   const t = await getTranslations("settings.account");
 
@@ -48,6 +53,20 @@ export async function AccountCard({
               ))}
             </Stack>
           </Box>
+
+          {lineLogin && (
+            <Box>
+              <Typography sx={{ fontWeight: 700 }}>{t("lineTitle")}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                {lineLogin.linked ? t("lineLinkedHelp") : t("lineHelp")}
+              </Typography>
+              <form action={lineLogin.linked ? unlinkLineLogin : linkLineLogin}>
+                <SubmitButton variant="outlined" color={lineLogin.linked ? "inherit" : "primary"}>
+                  {lineLogin.linked ? t("lineUnlink") : t("lineLink")}
+                </SubmitButton>
+              </form>
+            </Box>
+          )}
 
           <ValidatedForm
             action={savePassword}
