@@ -61,30 +61,27 @@ Supabase 後台 Authentication → URL Configuration 的 Redirect URLs 要加入
 
 登入與註冊頁會顯示 `OAUTH_PROVIDERS` 列出的按鈕（例如 `google,line`），留空就只有 Email。第一次登入會自動建立帳號並進入「設定預約連結」；同一個 Email 已經用密碼註冊過時，Supabase 會把兩種登入方式連到同一個帳號。工作者的預約通知寄到這個 Email，所以兩種登入都必須取得 Email。
 
-callback 網址：Supabase 後台建立 provider 時畫面會顯示（一般是 `https://<project>.supabase.co/auth/v1/callback`），貼到 Google / LINE 的設定裡。Redirect URLs 需包含 `https://<你的網域>/auth/confirm`（與忘記密碼共用）。
+callback 網址：Google 用 Supabase 的（建立 provider 時畫面會顯示，一般是 `https://<project>.supabase.co/auth/v1/callback`）；LINE 用網站自己的 `https://<你的網域>/auth/line/callback`。Redirect URLs 需包含 `https://<你的網域>/auth/confirm`（與忘記密碼共用）。
 
 **Google**
 1. Google Cloud Console → APIs & Services → Credentials 建立 OAuth client ID（Web application），Authorized redirect URI 填上面的 callback。
 2. Supabase 後台 Authentication → Sign In / Providers → Google，填 Client ID / Secret 並啟用。
 
-**LINE**（目前停用）
+**LINE**（由網站自己處理，Supabase 後台不用建 provider）
 
-> LINE 網頁登入的 ID token 用 HS256（channel secret）簽章，Supabase 自訂 OIDC provider 只會用 JWKS 驗證，登入會失敗（`Error getting user profile from external provider`）。所以 `src/lib/oauth.ts` 的 `DISABLED_PROVIDERS` 先把 `line` 關掉，`OAUTH_PROVIDERS` 寫了 `line` 也不會顯示按鈕。之後要改成由網站自己處理 LINE Login（自己換 code、用 LINE 的 `/oauth2/v2.1/verify` 驗證 ID token，再透過 Supabase 讓使用者登入），完成後再從 `DISABLED_PROVIDERS` 拿掉。下方是原本用自訂 OIDC provider 的設定步驟，留作參考。
+LINE 網頁登入的 ID token 用 HS256（channel secret）簽章，Supabase 自訂 OIDC provider 只會用 JWKS 驗證，會登入失敗。所以改由網站處理：`/auth/line/callback` 自己換 code、用 LINE 的 `/oauth2/v2.1/verify` 驗證 ID token（含 nonce），再用 service role 以 Email 找到或建立 Supabase 使用者、產生一次性 magic link token 並直接換成 session（不寄信）。LINE userId 存在 `app_metadata.line_user_id`。
 
-（原本的做法：Supabase 沒有內建 LINE，用自訂 OIDC provider）
-1. [LINE Developers](https://developers.line.biz/) 建立 **LINE Login** channel（跟通知用的 Messaging API channel 分開），Callback URL 填上面的 callback。
-2. 在 channel 的 Basic settings 申請 **Email address permission**（要上傳說明會取得 Email 的畫面截圖，核准後才拿得到 Email；沒核准前 LINE 登入會失敗）。
-3. Supabase 後台 Authentication → Sign In / Providers → New Provider → Auto-discovery (OIDC)：
-   - Identifier：`custom:line`（程式寫死這個名稱）
-   - Issuer URL：`https://access.line.me`
-   - Client ID / Secret：LINE Login channel 的 Channel ID / Channel secret
-   - Scopes：`openid profile email`；不要勾 email optional（LINE 沒給 Email 時會擋下，請使用者改用 Email 或 Google 註冊）
-   - Authorization params：`bot_prompt` = `normal`（同意畫面多一個「加入官方帳號好友」勾選）
-4. 免費方案最多 3 個自訂 provider。本機 Supabase CLI 目前沒有自訂 provider 的設定，LINE 登入請在雲端專案測試。
+1. [LINE Developers](https://developers.line.biz/) 建立 **LINE Login** channel（跟通知用的 Messaging API channel 分開，但要在同一個 Provider 底下，見下方「自動連結通知」），App types 勾 Web app。
+2. LINE Login 分頁的 Callback URL 填 `https://<你的網域>/auth/line/callback`（本機測試加 `http://localhost:3000/auth/line/callback`）。
+3. 在 channel 的 Basic settings → OpenID Connect 申請 **Email address permission**（要上傳說明會取得 Email 的畫面截圖，核准後才拿得到 Email）。沒有 Email 的 LINE 帳號或未核准前，會顯示「請改用 Email 註冊」。
+4. 環境變數：`LINE_LOGIN_CHANNEL_ID`、`LINE_LOGIN_CHANNEL_SECRET`（LINE Login channel 的 Channel ID / Channel secret），以及 `SUPABASE_SERVICE_ROLE_KEY`；`OAUTH_PROVIDERS` 加上 `line`。
+5. 同意畫面會多一個「加入官方帳號好友」勾選（`bot_prompt=normal`）。
+
+帳號對應：LINE 的 Email 跟既有帳號相同時，登入的就是那個帳號（跟 Google 一樣）。該 Email 註冊後從未完成信箱驗證的話，原本的密碼會被作廢（避免別人先用你的 Email 註冊）。使用者之後改了帳號 Email，再用 LINE 登入會建立另一個帳號。
 
 **LINE 登入自動連結通知**：LINE Login channel 必須和通知用的 Messaging API channel 建在 LINE Developers 的**同一個 Provider** 底下，兩邊的 LINE userId 才會相同。用 LINE 登入、且已加官方帳號好友的工作者，在完成「設定預約連結」或之後登入時會自動連結；之後才加好友的，由 webhook 的 follow 事件連結。已有的連結不會被覆蓋（工作者已連結別的 LINE、或這個 LINE 已連結別的工作者）；工作者在設定頁手動解除後不再自動連結，直到用綁定碼重新連結。
 
-**密碼**：用 Google / LINE 註冊的人沒有密碼，可在「帳號」頁直接設定；設定後會在 `app_metadata.password_set` 記錄（需要 `SUPABASE_SERVICE_ROLE_KEY`），之後變更密碼要先輸入目前的密碼。
+**密碼**：用 Google / LINE 註冊的人沒有密碼，可在「帳號」頁直接設定；`app_metadata.password_set` 記錄有沒有密碼（LINE 註冊時寫入 false，設定密碼後改 true（需要 `SUPABASE_SERVICE_ROLE_KEY`），之後變更密碼要先輸入目前的密碼。
 
 ## LINE 通知（工作者）
 

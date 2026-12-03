@@ -9,7 +9,8 @@ function safeNext(value: string | null, fallback: string): string {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : fallback;
 }
 
-// Target of the sign-up confirmation and password reset emails, and of Google / LINE sign-in.
+// Target of the sign-up confirmation and password reset emails, and of Google sign-in
+// (LINE sign-in returns to /auth/line/callback instead).
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   // The provider or Supabase refused the sign-in (user cancelled, no email shared, ...).
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   let ok = false;
   if (code) {
     ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
-    // Google / LINE sign-in of an existing provider: link LINE notifications if possible.
+    // Google sign-in: link LINE notifications if possible (no-op without a LINE user id).
     if (ok) await autoLinkLine(supabase);
   } else if (tokenHash && type) {
     ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;

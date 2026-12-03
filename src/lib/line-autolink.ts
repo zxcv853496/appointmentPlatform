@@ -11,7 +11,7 @@ export async function autoLinkLine(supabase: SupabaseClient): Promise<void> {
   if (!lineConfigured()) return;
   try {
     const { data } = await supabase.auth.getUser();
-    const lineUserId = lineUserIdOf(data.user?.identities);
+    const lineUserId = lineUserIdOf(data.user);
     if (!lineUserId || !(await isFriend(lineUserId))) return;
     const { error } = await supabase.rpc("link_line_from_login");
     if (error) console.error("[line autolink]", error.code, error.message);

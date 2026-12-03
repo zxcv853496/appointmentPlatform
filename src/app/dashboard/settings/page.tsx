@@ -86,7 +86,7 @@ export default async function SettingsPage({
   const byDay = new Map(hours?.map((h) => [h.weekday, h]));
   const host = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "");
   const user = userData.user;
-  const lineLoginId = lineUserIdOf(user?.identities);
+  const lineLoginId = lineUserIdOf(user);
 
   return (
     <>

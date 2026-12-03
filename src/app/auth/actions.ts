@@ -1,7 +1,17 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { enabledOAuthProviders, hasPassword, isOAuthKey, OAUTH_PROVIDERS } from "@/lib/oauth";
+import {
+  encodeLoginState,
+  LINE_LOGIN_COOKIE,
+  LINE_LOGIN_COOKIE_MAX_AGE,
+  lineAuthorizeUrl,
+  lineLoginConfigured,
+  lineLoginRedirectUri,
+  newLoginState,
+} from "@/lib/line-login";
+import { enabledOAuthProviders, hasPassword, isOAuthKey } from "@/lib/oauth";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,14 +47,16 @@ export async function signup(formData: FormData) {
   redirect("/onboarding");
 }
 
-/** Starts Google / LINE sign-in. New and existing users both land on /auth/confirm, then /onboarding. */
+/** Starts Google / LINE sign-in. New and existing users end up on /onboarding (via /auth/confirm or /auth/line/callback). */
 export async function signInWithProvider(formData: FormData) {
   const key = String(formData.get("provider") ?? "");
   if (!isOAuthKey(key) || !enabledOAuthProviders().includes(key)) redirect("/login?error=oauth_failed");
 
+  if (key === "line") return startLineLogin();
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: OAUTH_PROVIDERS[key],
+    provider: key,
     options: { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm` },
   });
   if (error || !data.url) {
@@ -52,6 +64,23 @@ export async function signInWithProvider(formData: FormData) {
     redirect("/login?error=oauth_failed");
   }
   redirect(data.url);
+}
+
+/** Sends the user to LINE's consent page; LINE returns to /auth/line/callback. */
+async function startLineLogin(): Promise<never> {
+  if (!lineLoginConfigured()) {
+    console.error("[line login] LINE_LOGIN_CHANNEL_ID / LINE_LOGIN_CHANNEL_SECRET not set");
+    redirect("/login?error=oauth_failed");
+  }
+  const loginState = newLoginState();
+  (await cookies()).set(LINE_LOGIN_COOKIE, encodeLoginState(loginState), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/auth/line",
+    maxAge: LINE_LOGIN_COOKIE_MAX_AGE,
+  });
+  redirect(lineAuthorizeUrl(process.env.LINE_LOGIN_CHANNEL_ID!, lineLoginRedirectUri(), loginState));
 }
 
 /** Sends Supabase's reset email. Always says "sent" so it can't be used to probe which emails exist. */

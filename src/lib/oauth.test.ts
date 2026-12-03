@@ -15,13 +15,8 @@ describe("enabledOAuthProviders", () => {
     expect(enabledOAuthProviders("")).toEqual([]);
   });
 
-  it("ignores case, spaces and unknown names", () => {
-    expect(enabledOAuthProviders(" GOOGLE ,facebook")).toEqual(["google"]);
-  });
-
-  it("keeps LINE off for now, even when listed", () => {
-    expect(enabledOAuthProviders("google,line")).toEqual(["google"]);
-    expect(enabledOAuthProviders("line")).toEqual([]);
+  it("keeps a fixed order and ignores case, spaces and unknown names", () => {
+    expect(enabledOAuthProviders(" LINE , google,facebook")).toEqual(["google", "line"]);
   });
 });
 
@@ -46,11 +41,11 @@ describe("oauthErrorCode", () => {
 });
 
 describe("lineUserIdOf", () => {
-  it("reads the LINE sign-in identity only", () => {
+  it("reads the LINE user id the app stores in app_metadata", () => {
     expect(lineUserIdOf(undefined)).toBeNull();
-    expect(lineUserIdOf([{ provider: "google", id: "g1" }])).toBeNull();
-    expect(lineUserIdOf([{ provider: "custom:line", id: "x", identity_data: { sub: "U123" } }])).toBe("U123");
-    expect(lineUserIdOf([{ provider: "custom:line", id: "U456" }])).toBe("U456");
+    expect(lineUserIdOf({ identities: [{ provider: "google" }] })).toBeNull();
+    expect(lineUserIdOf({ app_metadata: { line_user_id: "" } })).toBeNull();
+    expect(lineUserIdOf({ app_metadata: { line_user_id: "U123" } })).toBe("U123");
   });
 });
 
@@ -69,10 +64,23 @@ describe("hasPassword / loginMethods", () => {
     expect(loginMethods(user)).toEqual(["password", "google"]);
   });
 
-  it("LINE-only users have none until they set one", () => {
-    const user = { identities: [{ provider: "custom:line" }], app_metadata: {} };
+  it("LINE sign-ups have none until they set one, despite their email identity", () => {
+    const user = { identities: [{ provider: "email" }], app_metadata: { line_user_id: "U1", password_set: false } };
     expect(hasPassword(user)).toBe(false);
     expect(loginMethods(user)).toEqual(["line"]);
-    expect(hasPassword({ ...user, app_metadata: { password_set: true } })).toBe(true);
+    const withPassword = { ...user, app_metadata: { ...user.app_metadata, password_set: true } };
+    expect(hasPassword(withPassword)).toBe(true);
+    expect(loginMethods(withPassword)).toEqual(["password", "line"]);
+  });
+
+  it("Google-only users have none until they set one", () => {
+    const user = { identities: [{ provider: "google" }], app_metadata: {} };
+    expect(hasPassword(user)).toBe(false);
+    expect(loginMethods(user)).toEqual(["google"]);
+  });
+
+  it("an email user who later signs in with LINE keeps the password", () => {
+    const user = { identities: [{ provider: "email" }], app_metadata: { line_user_id: "U1" } };
+    expect(loginMethods(user)).toEqual(["password", "line"]);
   });
 });
