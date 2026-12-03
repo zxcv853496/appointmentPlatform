@@ -55,7 +55,10 @@
     "password_failed": "密碼更新失敗，請稍後再試。",
     "line_login_linked": "已連結 LINE，之後可以用 LINE 登入這個帳號。",
     "line_login_unlinked": "已解除 LINE 登入。",
-    "line_only_login": "LINE 是你目前唯一的登入方式，請先設定密碼再解除。"
+    "google_login_linked": "已連結 Google，之後可以用 Google 登入這個帳號。",
+    "google_login_unlinked": "已解除 Google 登入。",
+    "google_taken": "這個 Google 帳號已經是另一個帳號的登入方式，請先用 Google 登入那個帳號解除連結，或刪除那個帳號。",
+    "only_login_method": "這是你目前唯一的登入方式，請先設定密碼或連結其他登入方式再解除。"
   },
   "status": {
     "pending_payment": "待付款",
@@ -267,7 +270,7 @@
     "orEmail": "或使用 Email",
     "agreeContinue": "繼續即表示你同意<terms>服務條款</terms>與<privacy>隱私權政策</privacy>。",
     "signupWithEmail": "改用 Email 註冊",
-    "lineLoginHint": "已經用 Google 或 Email 註冊過？請先用原本的方式登入，到「帳號」頁連結 LINE，之後就能用 LINE 登入同一個帳號。"
+    "linkLoginHint": "已經用其他方式註冊過？請先用原本的方式登入，到「帳號」頁連結 Google 或 LINE，之後就能用它登入同一個帳號。"
   },
   "onboarding": {
     "title": "設定你的預約連結",
@@ -434,11 +437,22 @@
       "confirmPassword": "再輸入一次新密碼",
       "setButton": "設定密碼",
       "changeButton": "變更密碼",
-      "lineTitle": "LINE 登入",
-      "lineHelp": "連結後就可以用 LINE 登入這個帳號。若你的 LINE 註冊時用的 Email 和這個帳號不同，請先在這裡連結，再用 LINE 登入，否則會建立另一個新帳號。",
-      "lineLinkedHelp": "已連結，可以用 LINE 登入這個帳號。解除連結不會影響 LINE 預約通知。",
-      "lineLink": "連結 LINE",
-      "lineUnlink": "解除 LINE 登入"
+      "link": {
+        "google": {
+          "title": "Google 登入",
+          "help": "連結後就可以用 Google 登入這個帳號。若你的 Google 帳號 Email 和這個帳號不同，請先在這裡連結，再用 Google 登入，否則會建立另一個新帳號。",
+          "linkedHelp": "已連結，可以用 Google 登入這個帳號。",
+          "link": "連結 Google",
+          "unlink": "解除 Google 登入"
+        },
+        "line": {
+          "title": "LINE 登入",
+          "help": "連結後就可以用 LINE 登入這個帳號。若你的 LINE 註冊時用的 Email 和這個帳號不同，請先在這裡連結，再用 LINE 登入，否則會建立另一個新帳號。",
+          "linkedHelp": "已連結，可以用 LINE 登入這個帳號。解除連結不會影響 LINE 預約通知。",
+          "link": "連結 LINE",
+          "unlink": "解除 LINE 登入"
+        }
+      }
     },
     "line": {
       "title": "LINE 通知",

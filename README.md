@@ -34,7 +34,7 @@ npm run dev
 | `/dashboard` | 預約管理（確認收款、完成、放鳥、取消） |
 | `/dashboard/services` | 服務項目 |
 | `/dashboard/settings` | 服務設定：基本資料、規則、收款帳戶、LINE 通知、營業時間、休假 |
-| `/dashboard/account` | 帳號：登入 Email、登入方式、設定／變更密碼（手機版另有語言與登出） |
+| `/dashboard/account` | 帳號：登入 Email、登入方式、連結／解除 Google 與 LINE 登入、設定／變更密碼（手機版另有語言與登出） |
 | `/{slug}` | 公開預約頁 |
 | `/b/{token}` | 預約者專屬頁（付款資訊、回報末五碼、自行取消） |
 | `/api/cron/expire` | 逾期未付款自動取消，需 `Authorization: Bearer $CRON_SECRET` |

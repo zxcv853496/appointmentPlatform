@@ -6,26 +6,37 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { getTranslations } from "next-intl/server";
-import { linkLineLogin, savePassword, unlinkLineLogin } from "@/app/auth/actions";
+import {
+  linkGoogleLogin,
+  linkLineLogin,
+  savePassword,
+  unlinkGoogleLogin,
+  unlinkLineLogin,
+} from "@/app/auth/actions";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { SectionTitle } from "@/components/PageTitle";
-import type { LoginMethod } from "@/lib/oauth";
+import type { LoginMethod, OAuthKey } from "@/lib/oauth";
+
+const LINK_ACTIONS = {
+  google: { link: linkGoogleLogin, unlink: unlinkGoogleLogin },
+  line: { link: linkLineLogin, unlink: unlinkLineLogin },
+} satisfies Record<OAuthKey, { link: () => Promise<void>; unlink: () => Promise<void> }>;
 
 /**
- * Login email, linked login methods, linking LINE sign-in, and set / change password.
- * lineLogin: null when LINE sign-in is turned off (OAUTH_PROVIDERS).
+ * Login email, linked login methods, linking Google / LINE sign-in, and set / change
+ * password. providers: the sign-in providers turned on (OAUTH_PROVIDERS).
  */
 export async function AccountCard({
   email,
   methods,
   hasPassword,
-  lineLogin,
+  providers,
 }: {
   email: string;
   methods: LoginMethod[];
   hasPassword: boolean;
-  lineLogin: { linked: boolean } | null;
+  providers: OAuthKey[];
 }) {
   const t = await getTranslations("settings.account");
 
@@ -54,19 +65,22 @@ export async function AccountCard({
             </Stack>
           </Box>
 
-          {lineLogin && (
-            <Box>
-              <Typography sx={{ fontWeight: 700 }}>{t("lineTitle")}</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                {lineLogin.linked ? t("lineLinkedHelp") : t("lineHelp")}
-              </Typography>
-              <form action={lineLogin.linked ? unlinkLineLogin : linkLineLogin}>
-                <SubmitButton variant="outlined" color={lineLogin.linked ? "inherit" : "primary"}>
-                  {lineLogin.linked ? t("lineUnlink") : t("lineLink")}
-                </SubmitButton>
-              </form>
-            </Box>
-          )}
+          {providers.map((p) => {
+            const linked = methods.includes(p);
+            return (
+              <Box key={p}>
+                <Typography sx={{ fontWeight: 700 }}>{t(`link.${p}.title`)}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                  {linked ? t(`link.${p}.linkedHelp`) : t(`link.${p}.help`)}
+                </Typography>
+                <form action={linked ? LINK_ACTIONS[p].unlink : LINK_ACTIONS[p].link}>
+                  <SubmitButton variant="outlined" color={linked ? "inherit" : "primary"}>
+                    {linked ? t(`link.${p}.unlink`) : t(`link.${p}.link`)}
+                  </SubmitButton>
+                </form>
+              </Box>
+            );
+          })}
 
           <ValidatedForm
             action={savePassword}

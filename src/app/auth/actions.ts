@@ -109,7 +109,7 @@ export async function unlinkLineLogin() {
   const user = data.user;
   if (!user) redirect("/login");
   if (!lineUserIdOf(user)) redirect(page);
-  if (!loginMethods(user).some((m) => m !== "line")) redirect(`${page}?error=line_only_login`);
+  if (!loginMethods(user).some((m) => m !== "line")) redirect(`${page}?error=only_login_method`);
   if (!adminConfigured()) redirect(`${page}?error=unknown`);
 
   try {
@@ -119,6 +119,47 @@ export async function unlinkLineLogin() {
     redirect(`${page}?error=unknown`);
   }
   redirect(`${page}?notice=line_login_unlinked`);
+}
+
+/**
+ * Account page: link Google sign-in to this account (Supabase manual linking, which
+ * must be turned on in the Auth settings). Google returns to /auth/confirm.
+ */
+export async function linkGoogleLogin() {
+  const page = "/dashboard/account";
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) redirect("/login");
+  if (!enabledOAuthProviders().includes("google")) redirect(`${page}?error=oauth_failed`);
+
+  const { data, error } = await supabase.auth.linkIdentity({
+    provider: "google",
+    options: { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=${page}` },
+  });
+  if (error || !data.url) {
+    console.error("[google link] Supabase error:", error?.status, error?.code, error?.message);
+    redirect(`${page}?error=oauth_failed`);
+  }
+  redirect(data.url);
+}
+
+/** Account page: stop Google sign-in for this account, unless it is the only way in. */
+export async function unlinkGoogleLogin() {
+  const page = "/dashboard/account";
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  if (!user) redirect("/login");
+  const google = user.identities?.find((i) => i.provider === "google");
+  if (!google) redirect(page);
+  if (!loginMethods(user).some((m) => m !== "google")) redirect(`${page}?error=only_login_method`);
+
+  const { error } = await supabase.auth.unlinkIdentity(google);
+  if (error) {
+    console.error("[google link] unlink error:", error.status, error.code, error.message);
+    redirect(`${page}?error=unknown`);
+  }
+  redirect(`${page}?notice=google_login_unlinked`);
 }
 
 /** Sends Supabase's reset email. Always says "sent" so it can't be used to probe which emails exist. */

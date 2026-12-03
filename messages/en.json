@@ -55,7 +55,10 @@
     "password_failed": "Could not update your password. Please try again later.",
     "line_login_linked": "LINE linked. You can now log in to this account with LINE.",
     "line_login_unlinked": "LINE login unlinked.",
-    "line_only_login": "LINE is your only way to log in. Set a password before unlinking it."
+    "google_login_linked": "Google linked. You can now log in to this account with Google.",
+    "google_login_unlinked": "Google login unlinked.",
+    "google_taken": "This Google account already logs in to another account. Log in to that account with Google and unlink it, or delete that account.",
+    "only_login_method": "This is your only way to log in. Set a password or link another login method before unlinking it."
   },
   "status": {
     "pending_payment": "Awaiting payment",
@@ -267,7 +270,7 @@
     "orEmail": "or use email",
     "agreeContinue": "By continuing you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
     "signupWithEmail": "Sign up with email instead",
-    "lineLoginHint": "Already signed up with Google or email? Log in that way first and link LINE on the Account page, then LINE logs you in to the same account."
+    "linkLoginHint": "Already signed up another way? Log in that way first and link Google or LINE on the Account page, then it logs you in to the same account."
   },
   "onboarding": {
     "title": "Set up your booking link",
@@ -434,11 +437,22 @@
       "confirmPassword": "Repeat new password",
       "setButton": "Set password",
       "changeButton": "Change password",
-      "lineTitle": "LINE login",
-      "lineHelp": "Link LINE to log in to this account with it. If your LINE account uses a different email, link it here first; otherwise logging in with LINE creates a separate new account.",
-      "lineLinkedHelp": "Linked. You can log in to this account with LINE. Unlinking doesn't affect LINE booking notifications.",
-      "lineLink": "Link LINE",
-      "lineUnlink": "Unlink LINE login"
+      "link": {
+        "google": {
+          "title": "Google login",
+          "help": "Link Google to log in to this account with it. If your Google account uses a different email, link it here first; otherwise logging in with Google creates a separate new account.",
+          "linkedHelp": "Linked. You can log in to this account with Google.",
+          "link": "Link Google",
+          "unlink": "Unlink Google login"
+        },
+        "line": {
+          "title": "LINE login",
+          "help": "Link LINE to log in to this account with it. If your LINE account uses a different email, link it here first; otherwise logging in with LINE creates a separate new account.",
+          "linkedHelp": "Linked. You can log in to this account with LINE. Unlinking doesn't affect LINE booking notifications.",
+          "link": "Link LINE",
+          "unlink": "Unlink LINE login"
+        }
+      }
     },
     "line": {
       "title": "LINE notifications",

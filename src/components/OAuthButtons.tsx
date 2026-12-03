@@ -60,13 +60,11 @@ export async function OAuthButtons() {
             </SubmitButton>
           </form>
         )}
-        {providers.includes("line") && (
-          // LINE is matched to an existing account by LINE user id or email, and a
-          // Google / email account usually has a different email than LINE.
-          <Typography variant="caption" color="text.secondary">
-            {t("lineLoginHint")}
-          </Typography>
-        )}
+        {/* Google / LINE match an existing account by email (or a link made on the
+            account page), and people often use a different email on each. */}
+        <Typography variant="caption" color="text.secondary">
+          {t("linkLoginHint")}
+        </Typography>
         {/* A first Google / LINE sign-in creates the account, so this shows on the login page too. */}
         <TermsNote messageKey="agreeContinue" />
       </Box>
