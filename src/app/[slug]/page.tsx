@@ -37,6 +37,7 @@ type BookingPage = {
     buffer_minutes: number;
     booking_window_days?: number;
     min_notice_hours?: number;
+    cancel_deadline_hours?: number;
     show_branding: boolean;
     accepting: boolean;
   };
@@ -256,6 +257,7 @@ export default async function PublicBookingPage({
             firstDate={today}
             lastDate={dates[dates.length - 1]}
             daysAhead={windowDays}
+            cancelDeadlineHours={provider.cancel_deadline_hours}
             action={createBooking}
           />
         )}

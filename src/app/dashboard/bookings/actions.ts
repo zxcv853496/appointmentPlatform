@@ -42,7 +42,7 @@ export async function updateBookingStatus(formData: FormData) {
   revalidatePath("/dashboard", "layout");
 }
 
-export type ManualBookingResult = { ok: true } | { ok: false; code: NoticeCode };
+export type ManualBookingResult = { ok: true; accessToken: string | null } | { ok: false; code: NoticeCode };
 
 /** Booking added by the provider (walk-in, IG DM): confirmed, no payment step. */
 export async function createManualBooking(formData: FormData): Promise<ManualBookingResult> {
@@ -52,7 +52,7 @@ export async function createManualBooking(formData: FormData): Promise<ManualBoo
   const time = get("time");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return { ok: false, code: "invalid_input" };
 
-  const { error } = await supabase.rpc("create_manual_booking", {
+  const { data: id, error } = await supabase.rpc("create_manual_booking", {
     p_service_id: get("service_id"),
     // Entered as Taipei local time.
     p_starts_at: `${date}T${time}:00+08:00`,
@@ -62,6 +62,13 @@ export async function createManualBooking(formData: FormData): Promise<ManualBoo
   });
   if (error) return { ok: false, code: codeFromError(error) };
 
+  // The customer's own link, for the provider to send them (no email goes out without an address).
+  const { data: booking } = await supabase
+    .from("bookings")
+    .select("access_token")
+    .eq("id", id as string)
+    .maybeSingle<{ access_token: string }>();
+
   revalidatePath("/dashboard", "layout");
-  return { ok: true };
+  return { ok: true, accessToken: booking?.access_token ?? null };
 }

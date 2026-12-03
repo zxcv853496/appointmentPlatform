@@ -5,6 +5,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import DesignServicesIcon from "@mui/icons-material/DesignServices";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import EventNoteIcon from "@mui/icons-material/EventNote";
+import FeedbackOutlinedIcon from "@mui/icons-material/FeedbackOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import SettingsIcon from "@mui/icons-material/Settings";
@@ -27,6 +28,8 @@ import { alpha } from "@mui/material/styles";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { FeedbackDialog } from "@/components/dashboard/FeedbackDialog";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 
@@ -71,6 +74,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const t = useTranslations();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const current =
     [...NAV].reverse().find((n) => (n.href === "/dashboard" ? pathname === n.href : pathname.startsWith(n.href)))
       ?.href ?? "/dashboard";
@@ -172,6 +176,15 @@ export function DashboardShell({
               </ListItemIcon>
               <ListItemText primary={t("nav.publicPage")} />
             </ListItemButton>
+            <ListItemButton
+              onClick={() => setFeedbackOpen(true)}
+              sx={{ borderRadius: 2, color: alpha("#fff", 0.72), "&:hover": { bgcolor: alpha("#fff", 0.08) } }}
+            >
+              <ListItemIcon sx={{ minWidth: 40, color: "inherit" }}>
+                <FeedbackOutlinedIcon />
+              </ListItemIcon>
+              <ListItemText primary={t("nav.feedback")} />
+            </ListItemButton>
           </List>
 
           <Box sx={{ flex: 1 }} />
@@ -196,6 +209,9 @@ export function DashboardShell({
             <Typography sx={{ fontWeight: 800, flex: 1 }} noWrap>
               {displayName}
             </Typography>
+            <IconButton aria-label={t("nav.feedback")} onClick={() => setFeedbackOpen(true)} sx={{ color: "#fff" }}>
+              <FeedbackOutlinedIcon />
+            </IconButton>
             <IconButton
               component="a"
               href={`/${slug}`}
@@ -241,6 +257,8 @@ export function DashboardShell({
           ))}
         </BottomNavigation>
       </Paper>
+
+      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </Box>
   );
 }

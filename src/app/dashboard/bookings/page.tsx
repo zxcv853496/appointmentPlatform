@@ -136,9 +136,10 @@ async function StatusDetails({ booking, locale }: { booking: Booking; locale: Ap
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; error?: string }>;
+  searchParams: Promise<{ view?: string; error?: string; new?: string }>;
 }) {
-  const { view, error } = await searchParams;
+  // new=1: open the manual booking form right away (LINE menu shortcut).
+  const { view, error, new: openNew } = await searchParams;
   const showPast = view === "past";
   const { supabase, provider } = await requireProvider();
   const t = await getTranslations("bookings");
@@ -174,7 +175,7 @@ export default async function BookingsPage({
       <PageTitle
         icon={<EventNoteIcon />}
         subtitle={t("subtitle")}
-        action={<ManualBookingButton services={services ?? []} />}
+        action={<ManualBookingButton services={services ?? []} initialOpen={openNew === "1"} />}
       >
         {t("title")}
       </PageTitle>

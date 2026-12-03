@@ -2,6 +2,7 @@
 
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import NightsStayIcon from "@mui/icons-material/NightsStay";
@@ -25,6 +26,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Zoom from "@mui/material/Zoom";
+import type { SxProps, Theme } from "@mui/material/styles";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { PickerDay, type PickerDayProps } from "@mui/x-date-pickers/PickerDay";
 import dayjs, { type Dayjs } from "dayjs";
@@ -34,7 +36,7 @@ import { createContext, useContext, useEffect, useRef, useTransition } from "rea
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { PriceSummary } from "@/components/PriceSummary";
-import { formatDateLabel, formatTime } from "@/lib/time";
+import { formatDateLabel, formatDateTime, formatTime } from "@/lib/time";
 import { priceBreakdown, upfrontAmount, type Service } from "@/lib/types";
 
 type Props = {
@@ -50,6 +52,8 @@ type Props = {
   firstDate: string;
   lastDate: string;
   daysAhead: number;
+  /** Customers can cancel until this many hours before the start (undefined: not known). */
+  cancelDeadlineHours?: number;
   action: (formData: FormData) => Promise<void>;
 };
 
@@ -283,6 +287,7 @@ export function BookingFlow(props: Props) {
                     {formatDateLabel(date, locale)}
                   </Typography>
                   {openCount === 0 && <Typography color="text.secondary">{t("booking.noSlots")}</Typography>}
+                  {openCount > 0 && <CancelPolicy hours={props.cancelDeadlineHours} sx={{ mb: 2 }} />}
                   <Stack spacing={2.5}>
                     {PERIODS.map(({ key, from, to, Icon }) => {
                       const inPeriod = slots.filter((s) => {
@@ -412,6 +417,7 @@ export function BookingFlow(props: Props) {
                           helperText={t("booking.emailHelp")}
                           slotProps={{ input: { startAdornment: <FieldIcon><MailOutlinedIcon /></FieldIcon> } }}
                         />
+                        <CancelPolicy hours={props.cancelDeadlineHours} start={chosen} />
                         <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start", color: "text.secondary" }}>
                           <LockOutlinedIcon sx={{ fontSize: 16, mt: 0.25 }} />
                           <Typography variant="caption">{t("booking.privacy")}</Typography>
@@ -470,6 +476,41 @@ export function BookingFlow(props: Props) {
         )}
       </Box>
     </OpenDatesContext.Provider>
+  );
+}
+
+/**
+ * How long the customer can cancel themselves, and that rescheduling means cancelling first.
+ * With start: the actual deadline for that time; without: the rule in hours.
+ */
+function CancelPolicy({ hours, start, sx }: { hours?: number; start?: string; sx?: SxProps<Theme> }) {
+  const t = useTranslations("booking.cancelPolicy");
+  const locale = useLocale();
+  if (hours === undefined) return null;
+  const rule = start
+    ? t("until", { time: formatDateTime(new Date(new Date(start).getTime() - hours * 3600_000), locale as "zh-TW" | "en") })
+    : hours === 0
+      ? t("ruleAnytime")
+      : t("rule", { hours });
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={[
+        { alignItems: "flex-start", p: 1.5, borderRadius: 2, bgcolor: ROSE_TINT, border: 1, borderColor: "#f5d3df" },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      <EventBusyOutlinedIcon sx={{ fontSize: 18, mt: 0.25, color: "primary.main" }} />
+      <Box>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          {rule}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {t("rebook")}
+        </Typography>
+      </Box>
+    </Stack>
   );
 }
 

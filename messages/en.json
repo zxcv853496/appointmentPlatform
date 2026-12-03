@@ -85,7 +85,8 @@
     "account": "Account",
     "publicPage": "My booking page",
     "home": "Home",
-    "overview": "Overview"
+    "overview": "Overview",
+    "feedback": "Feedback"
   },
   "home": {
     "banner": "Everything is free during the beta. We'll let you know well before any paid plans start.",
@@ -521,7 +522,13 @@
     "slotBooked": "Booked",
     "periodFull": "Fully booked",
     "metaTitle": "{name} | Book online",
-    "metaDescription": "Book with {name} online. No sign-up, just pick a time."
+    "metaDescription": "Book with {name} online. No sign-up, just pick a time.",
+    "cancelPolicy": {
+      "rule": "You can cancel yourself up to {hours} hours before the start",
+      "ruleAnytime": "You can cancel yourself any time before the start",
+      "until": "You can cancel yourself until {time}",
+      "rebook": "To reschedule, cancel before the deadline and book again."
+    }
   },
   "customer": {
     "title": "Your booking",
@@ -735,7 +742,12 @@
     "email": "Email (optional)",
     "emailHelp": "Leave empty if you do not have it",
     "submit": "Add",
-    "created": "Booking added"
+    "created": "Booking added",
+    "link": "Client booking link",
+    "linkHelp": "Send this link to your client (Instagram DM or LINE). They can see the booking and cancel it themselves before the cancellation deadline.",
+    "linkMissing": "The booking was added. You can find it in the booking list.",
+    "another": "Add another",
+    "close": "Done"
   },
   "legal": {
     "privacy": "Privacy Policy",
@@ -753,5 +765,14 @@
   },
   "confirm": {
     "keep": "Not now"
+  },
+  "feedback": {
+    "title": "Feedback",
+    "help": "Tell us what feels clunky, what you would like added, or any problem you ran into.",
+    "message": "Your message",
+    "contact": "Contact (optional)",
+    "contactHelp": "Email, Instagram or LINE ID, so we can reply",
+    "submit": "Send",
+    "sent": "Thanks, we got your feedback!"
   }
 }

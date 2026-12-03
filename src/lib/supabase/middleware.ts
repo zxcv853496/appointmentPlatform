@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { RETURN_TO_COOKIE, RETURN_TO_MAX_AGE, safeReturnTo } from "@/lib/return-to";
 
 /** Refreshes the auth session cookie and guards /dashboard. */
 export async function updateSession(request: NextRequest) {
@@ -41,9 +42,34 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  if (!loggedIn && needsLogin) return redirectTo("/login");
+  if (!loggedIn && needsLogin) {
+    const redirect = redirectTo("/login");
+    // Come back to this page after signing in (see lib/return-to.ts).
+    const returnTo = safeReturnTo(pathname + request.nextUrl.search);
+    if (returnTo) {
+      redirect.cookies.set(RETURN_TO_COOKIE, returnTo, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: RETURN_TO_MAX_AGE,
+      });
+    }
+    return redirect;
+  }
   // Already logged in: skip the login / sign-up forms.
   if (loggedIn && authPage) return redirectTo("/dashboard");
+
+  // Every sign-in ends on /dashboard: send the user on to the page they first asked for.
+  if (loggedIn && pathname === "/dashboard") {
+    const returnTo = safeReturnTo(request.cookies.get(RETURN_TO_COOKIE)?.value);
+    if (returnTo) {
+      const redirect = NextResponse.redirect(new URL(returnTo, request.url));
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      redirect.cookies.delete(RETURN_TO_COOKIE);
+      return redirect;
+    }
+  }
 
   return response;
 }

@@ -85,7 +85,8 @@
     "account": "帳號",
     "publicPage": "我的預約頁",
     "home": "回首頁",
-    "overview": "總覽"
+    "overview": "總覽",
+    "feedback": "意見回饋"
   },
   "home": {
     "banner": "測試期間所有功能免費使用，正式收費前會提前通知",
@@ -521,7 +522,13 @@
     "slotBooked": "已預約",
     "periodFull": "已約滿",
     "metaTitle": "{name}｜線上預約",
-    "metaDescription": "在「{name}」線上預約，免註冊，選好時段就完成。"
+    "metaDescription": "在「{name}」線上預約，免註冊，選好時段就完成。",
+    "cancelPolicy": {
+      "rule": "服務開始前 {hours} 小時以前可以自行取消",
+      "ruleAnytime": "服務開始前都可以自行取消",
+      "until": "{time} 前可以自行取消",
+      "rebook": "想改期的話，請在期限前取消後重新預約。"
+    }
   },
   "customer": {
     "title": "預約明細",
@@ -735,7 +742,12 @@
     "email": "Email（選填）",
     "emailHelp": "沒有可以不填",
     "submit": "新增",
-    "created": "已新增預約"
+    "created": "已新增預約",
+    "link": "客人的預約連結",
+    "linkHelp": "把這個連結傳給客人（IG 私訊或 LINE），客人可以查看預約內容，也能在取消期限前自行取消。",
+    "linkMissing": "預約已新增，可以在預約列表查看。",
+    "another": "再新增一筆",
+    "close": "完成"
   },
   "legal": {
     "privacy": "隱私權政策",
@@ -753,5 +765,14 @@
   },
   "confirm": {
     "keep": "先不要"
+  },
+  "feedback": {
+    "title": "意見回饋",
+    "help": "用起來哪裡不順、希望多什麼功能，或遇到問題，都歡迎告訴我們。",
+    "message": "想說的話",
+    "contact": "聯絡方式（選填）",
+    "contactHelp": "Email、IG 或 LINE ID，方便我們回覆你",
+    "submit": "送出",
+    "sent": "已收到你的回饋，謝謝！"
   }
 }

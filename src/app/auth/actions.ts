@@ -12,6 +12,7 @@ import {
   newLoginState,
 } from "@/lib/line-login";
 import { setLineLogin } from "@/lib/line-login-user";
+import { RETURN_TO_COOKIE, safeReturnTo } from "@/lib/return-to";
 import { enabledOAuthProviders, hasPassword, isOAuthKey, lineUserIdOf, loginMethods } from "@/lib/oauth";
 import { adminConfigured, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,11 @@ export async function login(formData: FormData) {
     console.error("[login] Supabase error:", error.status, error.code, error.message);
     redirect("/login?error=login_failed");
   }
-  redirect("/dashboard");
+  // A server action's redirect may skip the middleware, so pick up the return page here too.
+  const cookieStore = await cookies();
+  const returnTo = safeReturnTo(cookieStore.get(RETURN_TO_COOKIE)?.value);
+  if (returnTo) cookieStore.delete(RETURN_TO_COOKIE);
+  redirect(returnTo ?? "/dashboard");
 }
 
 export async function signup(formData: FormData) {
