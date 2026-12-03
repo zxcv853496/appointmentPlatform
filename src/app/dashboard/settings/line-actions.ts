@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { requireProvider } from "@/lib/auth";
-import { lineConfigured, pushMessage } from "@/lib/line";
+import { isFriend, lineConfigured, pushMessage } from "@/lib/line";
+import { lineUserIdOf } from "@/lib/oauth";
 
 export type LineCodeResult = { ok: true; code: string; expiresAt: string } | { ok: false };
 
@@ -14,6 +15,30 @@ export async function createLineCode(): Promise<LineCodeResult> {
   if (error || !data) return { ok: false };
   const { code, expires_at } = data as { code: string; expires_at: string };
   return { ok: true, code, expiresAt: expires_at };
+}
+
+export type LineLoginLinkResult = "linked" | "not_friend" | "no_login" | "taken" | "failed";
+
+/** One-button link for providers who sign in with LINE: uses their sign-in LINE id. */
+export async function linkLineFromLogin(): Promise<LineLoginLinkResult> {
+  const { supabase } = await requireProvider();
+  if (!lineConfigured()) return "failed";
+  const { data } = await supabase.auth.getUser();
+  const lineUserId = lineUserIdOf(data.user);
+  if (!lineUserId) return "no_login";
+  try {
+    if (!(await isFriend(lineUserId))) return "not_friend";
+  } catch (error) {
+    console.error("[line link button]", error instanceof Error ? error.message : error);
+    return "failed";
+  }
+  const { data: status, error } = await supabase.rpc("link_line_from_login_button");
+  if (error) {
+    console.error("[line link button]", error.code, error.message);
+    return "failed";
+  }
+  revalidatePath("/dashboard/settings");
+  return status === "linked" || status === "taken" || status === "no_login" ? status : "failed";
 }
 
 export async function unlinkLine(): Promise<{ ok: boolean }> {

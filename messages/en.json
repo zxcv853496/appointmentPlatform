@@ -473,6 +473,14 @@
       "codeFailed": "Couldn't create a code. Please try again later",
       "step3": "When LINE replies \"connected\", check again below",
       "checkAgain": "Check again",
+      "loginIntro": "You sign in with LINE, so no link code is needed: add the friend, then connect with one tap.",
+      "loginStep2": "After adding the friend, tap the button to connect",
+      "linkNow": "Connect now",
+      "linkDone": "LINE notifications connected",
+      "linkNotFriend": "You haven't added the official account yet. Add it, then tap again",
+      "linkTaken": "This LINE account is linked to another provider. Use a link code instead",
+      "linkFailed": "Couldn't connect. Please try again later",
+      "useCode": "Use a link code for a different LINE account",
       "unlinkConfirm": {
         "title": "Disconnect LINE?",
         "body": "New bookings, payment reports and cancellations will no longer reach you on LINE, only by email. You can reconnect any time."

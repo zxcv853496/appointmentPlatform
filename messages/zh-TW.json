@@ -473,6 +473,14 @@
       "codeFailed": "無法產生綁定碼，請稍後再試",
       "step3": "LINE 回覆「已連結」後，按下方按鈕重新檢查",
       "checkAgain": "重新檢查",
+      "loginIntro": "你是用 LINE 登入的，不用綁定碼：加入好友後按一下就能完成綁定。",
+      "loginStep2": "加好友後，按下按鈕完成綁定",
+      "linkNow": "立即綁定",
+      "linkDone": "已綁定 LINE 通知",
+      "linkNotFriend": "還沒加入官方帳號好友，請先加好友再按一次",
+      "linkTaken": "這個 LINE 帳號已綁定到其他工作者，請改用綁定碼",
+      "linkFailed": "綁定失敗，請稍後再試",
+      "useCode": "改用綁定碼綁定其他 LINE 帳號",
       "unlinkConfirm": {
         "title": "解除 LINE 連結？",
         "body": "解除後，新預約、客人回報轉帳和取消都不會再傳到 LINE，只會寄 Email。之後可以隨時重新連結。"

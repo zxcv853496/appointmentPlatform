@@ -276,6 +276,7 @@ export default async function SettingsPage({
           configured={lineConfigured()}
           linked={!!provider.line_user_id}
           autoLinked={!!lineLoginId && provider.line_user_id === lineLoginId}
+          hasLineLogin={!!lineLoginId}
           addFriendUrl={addFriendUrl()}
         />
 
