@@ -51,6 +51,10 @@ export const theme = createTheme({
           textRendering: "optimizeLegibility",
           // Even-width digits so prices and counts line up.
           fontVariantNumeric: "tabular-nums",
+          // Column layout so SiteFooter can sit at the bottom of short pages.
+          display: "flex",
+          flexDirection: "column",
+          minHeight: "100dvh",
         },
       },
     },

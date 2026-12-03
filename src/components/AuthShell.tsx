@@ -21,7 +21,7 @@ export function AuthShell({
   footer?: React.ReactNode;
 }) {
   return (
-    <Box sx={{ minHeight: "100vh", background: "linear-gradient(160deg, #fbf7f5 0%, #f8e9ef 60%, #f3dbe5 100%)" }}>
+    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "linear-gradient(160deg, #fbf7f5 0%, #f8e9ef 60%, #f3dbe5 100%)" }}>
       <SiteHeader />
       <Container component="main" maxWidth="xs" sx={{ py: { xs: 4, sm: 8 } }}>
         <Card sx={{ boxShadow: "0 20px 50px -25px rgba(150, 42, 80, 0.35)", border: 0 }}>

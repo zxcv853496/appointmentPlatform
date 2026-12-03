@@ -19,7 +19,18 @@ export async function SiteHeader({ showAuth = false }: { showAuth?: boolean }) {
     loggedIn = !!data?.claims;
   }
   return (
-    <AppBar position="sticky" sx={{ bgcolor: "background.default", borderBottom: 1, borderColor: "divider" }}>
+    <AppBar
+      position="sticky"
+      sx={{
+        // White bar with a rose accent line and soft shadow, so it stands apart from the cream page.
+        bgcolor: "#fff",
+        borderTop: "3px solid",
+        borderTopColor: "primary.main",
+        borderBottom: 1,
+        borderBottomColor: "divider",
+        boxShadow: "0 2px 12px rgba(61, 34, 48, 0.06)",
+      }}
+    >
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ gap: 1.5 }}>
           <Box
