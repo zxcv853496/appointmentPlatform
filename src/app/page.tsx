@@ -27,8 +27,6 @@ import { HeroBubbles } from "@/components/home/HeroBubbles";
 import { PhoneMockup } from "@/components/home/PhoneMockup";
 import { Typewriter } from "@/components/home/Typewriter";
 import { JsonLd } from "@/components/JsonLd";
-import { WaitlistForm } from "@/components/home/WaitlistForm";
-import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { siteUrl } from "@/lib/site-url";
@@ -148,12 +146,7 @@ function Section({
   );
 }
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string; notice?: string }>;
-}) {
-  const { error, notice } = await searchParams;
+export default async function Home() {
   const t = await getTranslations("home");
 
   const structuredData = await homeStructuredData();
@@ -204,7 +197,7 @@ export default async function Home({
                   <Button component={Link} href="/signup" variant="contained" size="large">
                     {t("hero.ctaPrimary")}
                   </Button>
-                  <Button component="a" href="#waitlist" variant="outlined" size="large" sx={{ bgcolor: "#fff" }}>
+                  <Button component="a" href="#how" variant="outlined" size="large" sx={{ bgcolor: "#fff" }}>
                     {t("hero.ctaSecondary")}
                   </Button>
                 </Stack>
@@ -236,7 +229,7 @@ export default async function Home({
         </Section>
 
         {/* Steps */}
-        <Section title={t("steps.title")} tinted>
+        <Section id="how" title={t("steps.title")} tinted>
           <Grid container spacing={3}>
             {STEPS.map((key, i) => (
               <Grid key={key} size={{ xs: 12, md: 4 }}>
@@ -304,7 +297,7 @@ export default async function Home({
               <Typography color="text.secondary" sx={{ fontSize: "1.05rem" }}>
                 {t("pricing.body")}
               </Typography>
-              <Button component="a" href="#waitlist" variant="contained" size="large" sx={{ mt: 3 }}>
+              <Button component={Link} href="/signup" variant="contained" size="large" sx={{ mt: 3 }}>
                 {t("pricing.cta")}
               </Button>
             </CardContent>
@@ -327,16 +320,6 @@ export default async function Home({
           </Box>
         </Section>
 
-        {/* Waitlist */}
-        <Section id="waitlist" title={t("waitlist.title")} subtitle={t("waitlist.subtitle")} tinted>
-          <Card sx={{ maxWidth: 520, mx: "auto" }}>
-            <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
-              <Notice code={error} />
-              <Notice code={notice} ok />
-              <WaitlistForm />
-            </CardContent>
-          </Card>
-        </Section>
 
         {/* Final CTA */}
         <Box component="section" sx={{ py: { xs: 7, md: 10 }, textAlign: "center" }}>

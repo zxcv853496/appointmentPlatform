@@ -103,7 +103,7 @@
       "title": "Your booking page in 3 minutes.\nDeposits that stop no-shows.",
       "subtitle": "Put your booking link in your IG bio. Clients pick a time and pay a deposit without signing up. No more back-and-forth DMs.",
       "ctaPrimary": "Get started free",
-      "ctaSecondary": "Join the waitlist"
+      "ctaSecondary": "See how it works"
     },
     "mockup": {
       "studio": "Amy Nail Studio",
@@ -184,8 +184,8 @@
     },
     "pricing": {
       "title": "Pricing: announced at launch",
-      "body": "During the beta, every feature is free with unlimited bookings. We'll announce pricing before anything changes. Join the waitlist to hear first.",
-      "cta": "Tell me when pricing is out"
+      "body": "During the beta, every feature is free with unlimited bookings. We'll let you know before pricing changes. Sign up now and start right away.",
+      "cta": "Start free now"
     },
     "faq": {
       "title": "FAQ",
@@ -205,22 +205,6 @@
         "q": "Can clients reschedule?",
         "a": "Not yet. Clients can cancel before your cancellation deadline and book again."
       }
-    },
-    "waitlist": {
-      "title": "Join the waitlist",
-      "subtitle": "Be the first to know when pricing is announced or new features launch.",
-      "email": "Email",
-      "ig": "Instagram handle (optional)",
-      "occupation": "What do you do?",
-      "occupations": {
-        "nail": "Nails",
-        "lash": "Lashes",
-        "photo": "Photography",
-        "tutor": "Tutor / coach",
-        "other": "Other"
-      },
-      "submit": "Join the waitlist",
-      "igHelp": "Helps us see your work. Optional"
     },
     "cta": {
       "title": "Put your booking link on IG today",
