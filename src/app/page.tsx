@@ -23,7 +23,9 @@ import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { HeroBubbles } from "@/components/home/HeroBubbles";
 import { PhoneMockup } from "@/components/home/PhoneMockup";
+import { Typewriter } from "@/components/home/Typewriter";
 import { JsonLd } from "@/components/JsonLd";
 import { WaitlistForm } from "@/components/home/WaitlistForm";
 import { Notice } from "@/components/Notice";
@@ -178,8 +180,17 @@ export default async function Home({
       <SiteHeader showAuth />
       <main>
         {/* Hero */}
-        <Box data-hero sx={{ background: "linear-gradient(180deg, #fbf7f5 0%, #f8e9ef 100%)", py: { xs: 6, md: 10 } }}>
-          <Container maxWidth="lg">
+        <Box
+          data-hero
+          sx={{
+            position: "relative",
+            overflow: "hidden",
+            background: "linear-gradient(180deg, #fbf7f5 0%, #f8e9ef 100%)",
+            py: { xs: 6, md: 10 },
+          }}
+        >
+          <HeroBubbles />
+          <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
             <Grid container spacing={6} sx={{ alignItems: "center" }}>
               <Grid size={{ xs: 12, md: 7 }}>
                 <Chip label={t("hero.eyebrow")} color="primary" variant="outlined" sx={{ mb: 2, bgcolor: "#fff" }} />
@@ -187,7 +198,7 @@ export default async function Home({
                   {t("hero.title")}
                 </Typography>
                 <Typography color="text.secondary" sx={{ mt: 2.5, fontSize: "1.1rem", maxWidth: 560 }}>
-                  {t("hero.subtitle")}
+                  <Typewriter text={t("hero.subtitle")} />
                 </Typography>
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mt: 4 }}>
                   <Button component={Link} href="/signup" variant="contained" size="large">
