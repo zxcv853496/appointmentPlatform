@@ -21,7 +21,6 @@ import { StatusChip } from "@/components/dashboard/StatusChip";
 import { ConfirmSubmitButton } from "@/components/form/ConfirmDialog";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 import { SectionTitle } from "@/components/PageTitle";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -74,13 +73,10 @@ function Row({ label, value, copy }: { label: string; value: string | null; copy
 
 export default async function CustomerBookingPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ error?: string }>;
 }) {
   const { token } = await params;
-  const { error } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_booking_by_token", { p_token: token });
   const b = data as BookingDetail | null;
@@ -98,7 +94,6 @@ export default async function CustomerBookingPage({
     <>
       <SiteHeader />
       <Container component="main" maxWidth="sm" sx={{ py: { xs: 3, sm: 5 } }}>
-        <Notice code={error} />
 
         {/* Status banner */}
         <Stack

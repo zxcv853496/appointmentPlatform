@@ -6,7 +6,6 @@ import { signup } from "@/app/auth/actions";
 import { AuthShell } from "@/components/AuthShell";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 import { OAuthButtons } from "@/components/OAuthButtons";
 import { TermsNote } from "@/components/TermsNote";
 
@@ -15,12 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("signupTitle"), description: t("signupSubtitle"), alternates: { canonical: "/signup" } };
 }
 
-export default async function SignupPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const { error } = await searchParams;
+export default async function SignupPage() {
   const t = await getTranslations("auth");
   const c = await getTranslations("common");
 
@@ -37,7 +31,6 @@ export default async function SignupPage({
         </>
       }
     >
-      <Notice code={error} />
       <OAuthButtons />
       <ValidatedForm action={signup} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <FormTextField

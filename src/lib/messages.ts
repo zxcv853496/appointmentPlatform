@@ -40,6 +40,13 @@ const CODES = [
   "check_email",
   "saved",
   "waitlist_ok",
+  "booking_confirmed",
+  "booking_completed",
+  "booking_no_show",
+  "booking_cancelled",
+  "booking_stale",
+  "transfer_reported",
+  "cancelled_by_customer",
   "unknown",
 ] as const satisfies readonly NoticeCode[];
 

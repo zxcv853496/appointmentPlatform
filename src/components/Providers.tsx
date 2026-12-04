@@ -7,6 +7,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { enUS, zhTW } from "@mui/x-date-pickers/locales";
+import { ToastProvider } from "@/components/toast/ToastProvider";
 import type { AppLocale } from "@/i18n/config";
 import { theme } from "@/theme";
 
@@ -25,7 +26,7 @@ export function Providers({ locale, children }: { locale: AppLocale; children: R
           localeText={PICKER_TEXT[locale]}
         >
           <CssBaseline />
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </LocalizationProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

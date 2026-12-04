@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { SectionTitle } from "@/components/PageTitle";
+import { useToast } from "@/components/toast/ToastProvider";
 
 export const SHARED_KEY = "yuehao:shared-link";
 export const SHARED_EVENT = "yuehao:shared-link";
@@ -31,6 +32,8 @@ export function markShared() {
 
 export function ShareLinkCard({ url }: { url: string }) {
   const t = useTranslations("overview.share");
+  const common = useTranslations("common");
+  const toast = useToast();
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -45,9 +48,11 @@ export function ShareLinkCard({ url }: { url: string }) {
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
+      toast.success(common("copied"));
       markShared();
     } catch {
       // Clipboard blocked: the URL is visible to copy by hand.
+      toast.error(common("copyFailed"));
     }
   };
 

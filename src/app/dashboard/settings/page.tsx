@@ -23,7 +23,6 @@ import { LineConnectCard } from "@/components/dashboard/LineConnectCard";
 import { TimeOffForm } from "@/components/dashboard/TimeOffForm";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
@@ -66,9 +65,9 @@ function Heading({ icon, title, subtitle }: { icon: React.ReactNode; title: stri
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; notice?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
-  const { error, notice } = await searchParams;
+  const { error } = await searchParams;
   const { supabase, provider } = await requireProvider();
   const t = await getTranslations();
   const locale = await getLocale();
@@ -91,8 +90,6 @@ export default async function SettingsPage({
   return (
     <>
       <PageTitle icon={<SettingsIcon />} subtitle={t("settings.subtitle")}>{t("settings.title")}</PageTitle>
-      <Notice code={error} />
-      <Notice code={notice} ok />
 
       <Stack spacing={3}>
         {/* Profile, rules and bank account */}

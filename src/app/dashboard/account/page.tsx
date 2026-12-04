@@ -7,18 +7,12 @@ import { logout } from "@/app/auth/actions";
 import { AccountCard } from "@/components/dashboard/AccountCard";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
-import { Notice } from "@/components/Notice";
 import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth";
 import { enabledOAuthProviders, hasPassword, loginMethods } from "@/lib/oauth";
 
 // Account settings (how the provider logs in), kept apart from the service settings.
-export default async function AccountPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string; notice?: string }>;
-}) {
-  const { error, notice } = await searchParams;
+export default async function AccountPage() {
   const { supabase } = await requireUser();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
@@ -29,8 +23,6 @@ export default async function AccountPage({
       <PageTitle icon={<AccountCircleIcon />} subtitle={t("settings.account.pageSubtitle")}>
         {t("nav.account")}
       </PageTitle>
-      <Notice code={error} />
-      <Notice code={notice} ok />
 
       <Stack spacing={3}>
         {user?.email && (

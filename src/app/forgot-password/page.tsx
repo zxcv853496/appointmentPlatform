@@ -5,14 +5,8 @@ import { requestPasswordReset } from "@/app/auth/actions";
 import { AuthShell } from "@/components/AuthShell";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 
-export default async function ForgotPasswordPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ notice?: string }>;
-}) {
-  const { notice } = await searchParams;
+export default async function ForgotPasswordPage() {
   const t = await getTranslations("auth");
 
   return (
@@ -25,7 +19,6 @@ export default async function ForgotPasswordPage({
         </MuiLink>
       }
     >
-      <Notice code={notice} ok />
       <ValidatedForm action={requestPasswordReset} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <FormTextField name="email" type="email" label={t("email")} required autoComplete="email" autoFocus />
         <SubmitButton variant="contained" size="large">

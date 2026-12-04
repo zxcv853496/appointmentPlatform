@@ -7,7 +7,6 @@ import { login } from "@/app/auth/actions";
 import { AuthShell } from "@/components/AuthShell";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 import { OAuthButtons } from "@/components/OAuthButtons";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; notice?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
-  const { error, notice } = await searchParams;
+  const { error } = await searchParams;
   const t = await getTranslations("auth");
   const c = await getTranslations("common");
 
@@ -37,13 +36,11 @@ export default async function LoginPage({
         </>
       }
     >
-      <Notice code={error} />
       {error === "oauth_no_email" && (
         <Button component={Link} href="/signup" variant="outlined" fullWidth sx={{ mt: -1, mb: 2 }}>
           {t("signupWithEmail")}
         </Button>
       )}
-      <Notice code={notice} ok />
       <OAuthButtons />
       <ValidatedForm action={login} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <FormTextField name="email" type="email" label={t("email")} required autoComplete="email" autoFocus />

@@ -15,7 +15,6 @@ import { getTranslations } from "next-intl/server";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { JsonLd } from "@/components/JsonLd";
 import { siteUrl } from "@/lib/site-url";
-import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { computeSlotGrid, type BusinessHours, type Range } from "@/lib/slots";
@@ -242,7 +241,6 @@ export default async function PublicBookingPage({
       </Box>
 
       <Container component="main" maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
-        <Notice code={sp.error} />
         {!provider.accepting ? (
           <Alert severity="info">{t("booking.paused")}</Alert>
         ) : (

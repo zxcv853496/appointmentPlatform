@@ -12,7 +12,6 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
-import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
@@ -27,6 +26,7 @@ import {
 import { CopyButton } from "@/components/CopyButton";
 import { ConfirmDialog } from "@/components/form/ConfirmDialog";
 import { SectionTitle } from "@/components/PageTitle";
+import { useToast } from "@/components/toast/ToastProvider";
 import { formatTime } from "@/lib/time";
 
 const LINE_GREEN = "#06C755";
@@ -74,9 +74,7 @@ export function LineConnectCard({
   const [code, setCode] = useState<{ code: string; expiresAt: string } | null>(
     null,
   );
-  const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(
-    null,
-  );
+  const toast = useToast();
   const [busy, startBusy] = useTransition();
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [useCode, setUseCode] = useState(false);
@@ -119,10 +117,8 @@ export function LineConnectCard({
                 onClick={() =>
                   run(async () => {
                     const r = await sendLineTest();
-                    setToast({
-                      ok: r.ok,
-                      text: r.ok ? t("testSent") : t("testFailed"),
-                    });
+                    if (r.ok) toast.success(t("testSent"));
+                    else toast.error(t("testFailed"));
                   })
                 }
               >
@@ -146,8 +142,10 @@ export function LineConnectCard({
                 onClose={() => setConfirmUnlink(false)}
                 onConfirm={() =>
                   run(async () => {
-                    await unlinkLine();
+                    const r = await unlinkLine();
                     setConfirmUnlink(false);
+                    if (r.ok) toast.success(t("unlinked"));
+                    else toast.error(t("unlinkFailed"));
                     setCode(null);
                     router.refresh();
                   })
@@ -220,13 +218,13 @@ export function LineConnectCard({
                         run(async () => {
                           const r = await linkLineFromLogin();
                           if (r === "linked") {
-                            setToast({ ok: true, text: t("linkDone") });
+                            toast.success(t("linkDone"));
                             router.refresh();
                           } else if (r === "not_friend")
-                            setToast({ ok: false, text: t("linkNotFriend") });
+                            toast.error(t("linkNotFriend"));
                           else if (r === "taken")
-                            setToast({ ok: false, text: t("linkTaken") });
-                          else setToast({ ok: false, text: t("linkFailed") });
+                            toast.error(t("linkTaken"));
+                          else toast.error(t("linkFailed"));
                         })
                       }
                     >
@@ -289,9 +287,10 @@ export function LineConnectCard({
                         onClick={() =>
                           run(async () => {
                             const r = await createLineCode();
-                            if (r.ok)
+                            if (r.ok) {
                               setCode({ code: r.code, expiresAt: r.expiresAt });
-                            else setToast({ ok: false, text: t("codeFailed") });
+                              toast.success(t("codeCreated"));
+                            } else toast.error(t("codeFailed"));
                           })
                         }
                       >
@@ -325,22 +324,6 @@ export function LineConnectCard({
           </Stack>
         )}
       </CardContent>
-
-      <Snackbar
-        open={!!toast}
-        autoHideDuration={3000}
-        onClose={() => setToast(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        sx={{ bottom: { xs: 88, md: 24 } }}
-      >
-        <Alert
-          severity={toast?.ok ? "success" : "error"}
-          variant="filled"
-          onClose={() => setToast(null)}
-        >
-          {toast?.text}
-        </Alert>
-      </Snackbar>
     </Card>
   );
 }

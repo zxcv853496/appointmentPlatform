@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Noto_Sans_TC } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { Providers } from "@/components/Providers";
+import { UrlToast } from "@/components/toast/UrlToast";
 
 // Inter for Latin letters and numbers, Noto Sans TC for Chinese. Both are
 // self-hosted by next/font; the Chinese font is split by Google into small
@@ -39,7 +41,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} className={`${inter.variable} ${notoSansTC.variable}`}>
       <body>
         <Providers locale={locale}>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <NextIntlClientProvider>
+            {children}
+            <Suspense fallback={null}>
+              <UrlToast />
+            </Suspense>
+          </NextIntlClientProvider>
         </Providers>
       </body>
     </html>

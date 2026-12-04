@@ -19,7 +19,6 @@ import { ManualBookingButton } from "@/components/dashboard/ManualBookingButton"
 import { StatusChip } from "@/components/dashboard/StatusChip";
 import { ConfirmSubmitButton, type ConfirmCopy } from "@/components/form/ConfirmDialog";
 import { SubmitButton } from "@/components/form/SubmitButton";
-import { Notice } from "@/components/Notice";
 import { EmptyState, PageTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
@@ -136,10 +135,10 @@ async function StatusDetails({ booking, locale }: { booking: Booking; locale: Ap
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; error?: string; new?: string }>;
+  searchParams: Promise<{ view?: string; new?: string }>;
 }) {
   // new=1: open the manual booking form right away (LINE menu shortcut).
-  const { view, error, new: openNew } = await searchParams;
+  const { view, new: openNew } = await searchParams;
   const showPast = view === "past";
   const { supabase, provider } = await requireProvider();
   const t = await getTranslations("bookings");
@@ -179,7 +178,6 @@ export default async function BookingsPage({
       >
         {t("title")}
       </PageTitle>
-      <Notice code={error} />
 
       {quotaReached && (
         <Alert severity="warning" sx={{ mb: 3 }}>

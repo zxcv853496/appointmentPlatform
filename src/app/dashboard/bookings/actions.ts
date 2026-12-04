@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireProvider } from "@/lib/auth";
@@ -18,12 +19,40 @@ const ACTIONS = {
 
 export type BookingAction = keyof typeof ACTIONS;
 
+const SUCCESS = {
+  confirm_payment: "booking_confirmed",
+  complete: "booking_completed",
+  no_show: "booking_no_show",
+  cancel: "booking_cancelled",
+} as const satisfies Record<BookingAction, NoticeCode>;
+
+const PAGE = "/dashboard/bookings";
+
+/** Back to the bookings list the provider was on (same tab / view), with a toast code. */
+async function back(kind: "error" | "notice", code: NoticeCode): Promise<never> {
+  const url = new URL(PAGE, "http://local");
+  const referer = (await headers()).get("referer");
+  if (referer) {
+    try {
+      const from = new URL(referer);
+      if (from.pathname === PAGE) url.search = from.search;
+    } catch {
+      // Unreadable referer: plain list.
+    }
+  }
+  url.searchParams.delete("error");
+  url.searchParams.delete("notice");
+  url.searchParams.delete("new");
+  url.searchParams.set(kind, code);
+  redirect(`${url.pathname}${url.search}`);
+}
+
 export async function updateBookingStatus(formData: FormData) {
   const { supabase } = await requireProvider();
   const id = String(formData.get("id"));
   const action = String(formData.get("action")) as BookingAction;
   const rule = ACTIONS[action];
-  if (!rule) redirect("/dashboard/bookings?error=invalid_input");
+  if (!rule) return back("error", "invalid_input");
 
   const { data, error } = await supabase
     .from("bookings")
@@ -32,7 +61,12 @@ export async function updateBookingStatus(formData: FormData) {
     .in("status", rule.from)
     .select("access_token")
     .maybeSingle<{ access_token: string }>();
-  if (error) redirect(`/dashboard/bookings?error=${codeFromError(error)}`);
+  if (error) return back("error", codeFromError(error));
+  // Nothing updated: someone (or the customer) changed this booking in the meantime.
+  if (!data) {
+    revalidatePath("/dashboard", "layout");
+    return back("error", "booking_stale");
+  }
 
   // Let the customer know when their booking is confirmed or cancelled by the provider.
   const token = data?.access_token;
@@ -40,6 +74,7 @@ export async function updateBookingStatus(formData: FormData) {
   if (token && event) after(() => notifyCustomer(event, token));
 
   revalidatePath("/dashboard", "layout");
+  return back("notice", SUCCESS[action]);
 }
 
 export type ManualBookingResult = { ok: true; accessToken: string | null } | { ok: false; code: NoticeCode };

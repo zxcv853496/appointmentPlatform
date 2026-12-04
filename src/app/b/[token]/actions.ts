@@ -17,6 +17,7 @@ export async function reportTransfer(formData: FormData) {
   if (error) redirect(`/b/${token}?error=${codeFromError(error)}`);
   after(() => notifyProvider("reported", token));
   revalidatePath(`/b/${token}`);
+  redirect(`/b/${token}?notice=transfer_reported`);
 }
 
 export async function cancelByCustomer(formData: FormData) {
@@ -26,4 +27,5 @@ export async function cancelByCustomer(formData: FormData) {
   if (error) redirect(`/b/${token}?error=${codeFromError(error)}`);
   after(() => notifyProvider("cancelled", token));
   revalidatePath(`/b/${token}`);
+  redirect(`/b/${token}?notice=cancelled_by_customer`);
 }

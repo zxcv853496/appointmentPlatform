@@ -25,6 +25,7 @@ import { createManualBooking } from "@/app/dashboard/bookings/actions";
 import { CopyButton } from "@/components/CopyButton";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, useFieldError, ValidatedForm } from "@/components/form/ValidatedForm";
+import { useToast } from "@/components/toast/ToastProvider";
 import type { Service } from "@/lib/types";
 
 /** Picker that also submits its value through a hidden input, with the form's error under it. */
@@ -95,7 +96,7 @@ export function ManualBookingButton({ services, initialOpen = false }: { service
   const [formKey, setFormKey] = useState(0);
   const [date, setDate] = useState<Dayjs | null>(dayjs());
   const [time, setTime] = useState<Dayjs | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   // Set once the booking is created: the customer's link, or "" if it couldn't be read back.
   const [link, setLink] = useState<string | null>(null);
 
@@ -103,7 +104,6 @@ export function ManualBookingButton({ services, initialOpen = false }: { service
     setFormKey((k) => k + 1);
     setDate(dayjs());
     setTime(null);
-    setError(null);
     setLink(null);
     setOpen(true);
   };
@@ -121,8 +121,9 @@ export function ManualBookingButton({ services, initialOpen = false }: { service
     const result = await createManualBooking(formData);
     if (result.ok) {
       setLink(result.accessToken ? `${window.location.origin}/b/${result.accessToken}` : "");
+      toast.success(t("manual.created"));
     } else {
-      setError(t(`notices.${result.code}`));
+      toast.error(t(`notices.${result.code}`));
     }
   };
 
@@ -148,7 +149,6 @@ export function ManualBookingButton({ services, initialOpen = false }: { service
                 <Alert severity="info" icon={false}>
                   {t("manual.help")}
                 </Alert>
-                {error && <Alert severity="error">{error}</Alert>}
                 <FormTextField
                   name="service_id"
                   select

@@ -5,7 +5,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/AuthShell";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
-import { Notice } from "@/components/Notice";
 import { requireUser } from "@/lib/auth";
 import { autoLinkLine } from "@/lib/line-autolink";
 import { codeFromError } from "@/lib/messages";
@@ -47,7 +46,6 @@ export default async function OnboardingPage({
 
   return (
     <AuthShell title={t("title")} subtitle={t("subtitle")}>
-      <Notice code={error} />
       <ValidatedForm
         action={createProvider}
         initialErrors={error === "slug_taken" ? { slug: { key: "slugTaken" } } : {}}
