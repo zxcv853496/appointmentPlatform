@@ -35,7 +35,9 @@ export function ImageCropDialog({
 }) {
   const t = useTranslations("media");
   const size = MEDIA_SIZE[kind];
-  const frameRef = useRef<HTMLDivElement>(null);
+  // The dialog renders through a portal after the first commit, so the frame is
+  // tracked with a callback ref rather than read once on mount.
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [frameW, setFrameW] = useState(0);
   const frameH = frameW * (size.height / size.width);
   const [zoom, setZoom] = useState(1);
@@ -47,14 +49,13 @@ export function ImageCropDialog({
   const { x, y } = clampOffset({ ...view, ...pos });
 
   useLayoutEffect(() => {
-    const el = frameRef.current;
-    if (!el) return;
-    const measure = () => setFrameW(el.clientWidth);
+    if (!frame) return;
+    const measure = () => setFrameW(frame.clientWidth);
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    ro.observe(frame);
     return () => ro.disconnect();
-  }, []);
+  }, [frame]);
 
   // Start centred once the frame size is known.
   useEffect(() => {
@@ -79,7 +80,7 @@ export function ImageCropDialog({
       <DialogTitle>{t(kind === "avatar" ? "cropAvatar" : "cropCover")}</DialogTitle>
       <DialogContent>
         <Box
-          ref={frameRef}
+          ref={setFrame}
           onPointerDown={(e) => {
             (e.target as Element).setPointerCapture?.(e.pointerId);
             drag.current = { px: e.clientX, py: e.clientY, x, y };
