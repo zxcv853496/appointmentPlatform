@@ -13,7 +13,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BookingFlow } from "@/components/booking/BookingFlow";
+import { ProviderMediaControl } from "@/components/media/ProviderMediaControl";
 import { JsonLd } from "@/components/JsonLd";
+import { mediaUrl } from "@/lib/media";
 import { siteUrl } from "@/lib/site-url";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -33,6 +35,9 @@ type BookingPage = {
   provider: {
     display_name: string;
     slug: string;
+    /** Missing until the booking_page_media migration is applied. */
+    avatar_path?: string | null;
+    cover_path?: string | null;
     buffer_minutes: number;
     booking_window_days?: number;
     min_notice_hours?: number;
@@ -52,8 +57,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_booking_page", { p_slug: slug });
-  const name = (data as BookingPage | null)?.provider.display_name;
-  if (!name) return {};
+  const provider = (data as BookingPage | null)?.provider;
+  const name = provider?.display_name;
+  if (!provider || !name) return {};
+  const photo = provider.cover_path ?? provider.avatar_path;
+  const images = photo ? [mediaUrl(photo)] : undefined;
   const t = await getTranslations("booking");
   const b = await getTranslations("brand");
   const title = t("metaTitle", { name });
@@ -64,8 +72,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     // ?service= / ?date= variants of the page all point to the plain booking link.
     alternates: { canonical: url },
-    openGraph: { siteName: b("name"), title, description, url, type: "website", locale: "zh_TW" },
-    twitter: { card: "summary", title, description },
+    openGraph: { siteName: b("name"), title, description, url, type: "website", locale: "zh_TW", images },
+    twitter: { card: provider.cover_path ? "summary_large_image" : "summary", title, description, images },
   };
 }
 
@@ -128,6 +136,15 @@ export default async function PublicBookingPage({
 
   const t = await getTranslations();
   const { provider, services } = page;
+
+  // The provider looking at their own page gets edit buttons; customers see none of it.
+  const { data: auth } = await supabase.auth.getClaims();
+  let isOwner = false;
+  if (auth?.claims) {
+    const { data: me } = await supabase.from("providers").select("slug").eq("id", auth.claims.sub).maybeSingle<{ slug: string }>();
+    isOwner = me?.slug === provider.slug;
+  }
+  const cover = provider.cover_path ? mediaUrl(provider.cover_path) : null;
   const service = services.find((s) => s.id === sp.service);
   const now = new Date();
   const today = taipeiDateString(now);
@@ -163,12 +180,19 @@ export default async function PublicBookingPage({
     name: provider.display_name,
     url: pageUrl,
     description: t("booking.metaDescription", { name: provider.display_name }),
+    ...(provider.avatar_path ? { logo: mediaUrl(provider.avatar_path) } : {}),
+    ...(cover ? { image: cover } : {}),
     potentialAction: { "@type": "ReserveAction", target: pageUrl },
     makesOffer: services.map((s) => ({
       "@type": "Offer",
       price: s.price,
       priceCurrency: "TWD",
-      itemOffered: { "@type": "Service", name: s.name },
+      itemOffered: {
+        "@type": "Service",
+        name: s.name,
+        ...(s.description ? { description: s.description } : {}),
+        ...(s.image_paths?.length ? { image: s.image_paths.map(mediaUrl) } : {}),
+      },
     })),
   };
 
@@ -176,17 +200,44 @@ export default async function PublicBookingPage({
     <>
       <JsonLd data={structuredData} />
       <SiteHeader />
-      {/* Header with soft decorative circles */}
+      {isOwner && (
+        <Alert
+          severity="info"
+          square
+          action={
+            <MuiLink component={Link} href="/dashboard" sx={{ fontWeight: 600, whiteSpace: "nowrap", alignSelf: "center" }}>
+              {t("booking.owner.dashboard")}
+            </MuiLink>
+          }
+          sx={{ borderBottom: 1, borderColor: "divider" }}
+        >
+          {t("booking.owner.hint")}
+        </Alert>
+      )}
+      {/* Header: the provider's cover photo, or soft decorative circles */}
       <Box
         sx={{
           position: "relative",
           overflow: "hidden",
-          background: "linear-gradient(180deg, #f8e9ef 0%, #fbf7f5 100%)",
+          background: cover
+            ? `linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.6) 100%), url("${cover}") center / cover no-repeat`
+            : "linear-gradient(180deg, #f8e9ef 0%, #fbf7f5 100%)",
+          minHeight: cover ? { xs: 160, md: 240 } : undefined,
+          display: "flex",
+          alignItems: "flex-end",
           borderBottom: 1,
           borderColor: "divider",
         }}
       >
-        {DECOR.map((c, i) => (
+        {isOwner && (
+          <ProviderMediaControl
+            kind="cover"
+            hasImage={!!cover}
+            look="button"
+            sx={{ position: "absolute", top: 12, right: 12, zIndex: 1 }}
+          />
+        )}
+        {!cover && DECOR.map((c, i) => (
           <Box
             key={i}
             aria-hidden
@@ -204,27 +255,42 @@ export default async function PublicBookingPage({
             }}
           />
         ))}
-        <Container maxWidth="lg" sx={{ position: "relative", py: { xs: 3.5, md: 5.5 } }}>
+        <Container
+          maxWidth="lg"
+          sx={{ position: "relative", width: "100%", py: cover ? { xs: 2.5, md: 3.5 } : { xs: 3.5, md: 5.5 }, pt: cover && isOwner ? 7 : undefined }}
+        >
           <Stack direction="row" spacing={2.5} sx={{ alignItems: "center" }}>
-            <Avatar
-              sx={{
-                width: { xs: 60, md: 72 },
-                height: { xs: 60, md: 72 },
-                fontSize: { xs: "1.6rem", md: "2rem" },
-                fontWeight: 800,
-                color: "#fff",
-                background: "linear-gradient(135deg, #e0799b 0%, #a8325a 100%)",
-                border: "3px solid #fff",
-                boxShadow: "0 10px 24px -12px rgba(150, 42, 80, 0.6)",
-              }}
-            >
-              {provider.display_name.slice(0, 1)}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "1.5rem", md: "2rem" } }}>
+            <Box sx={{ position: "relative", flexShrink: 0 }}>
+              <Avatar
+                src={provider.avatar_path ? mediaUrl(provider.avatar_path) : undefined}
+                alt={provider.display_name}
+                sx={{
+                  width: { xs: 60, md: 72 },
+                  height: { xs: 60, md: 72 },
+                  fontSize: { xs: "1.6rem", md: "2rem" },
+                  fontWeight: 800,
+                  color: "#fff",
+                  background: "linear-gradient(135deg, #e0799b 0%, #a8325a 100%)",
+                  border: "3px solid #fff",
+                  boxShadow: "0 10px 24px -12px rgba(150, 42, 80, 0.6)",
+                }}
+              >
+                {provider.display_name.slice(0, 1)}
+              </Avatar>
+              {isOwner && (
+                <ProviderMediaControl
+                  kind="avatar"
+                  hasImage={!!provider.avatar_path}
+                  look="icon"
+                  sx={{ position: "absolute", right: -6, bottom: -6 }}
+                />
+              )}
+            </Box>
+            <Box sx={{ minWidth: 0, color: cover ? "#fff" : undefined, textShadow: cover ? "0 1px 6px rgba(0,0,0,0.45)" : undefined }}>
+              <Typography variant="h2" component="h1" sx={{ fontSize: { xs: "1.5rem", md: "2rem" }, color: "inherit" }}>
                 {provider.display_name}
               </Typography>
-              <Typography color="text.secondary">{t("booking.subtitle")}</Typography>
+              <Typography sx={{ color: cover ? "rgba(255,255,255,0.9)" : "text.secondary" }}>{t("booking.subtitle")}</Typography>
             </Box>
           </Stack>
           {/* Quick facts */}
@@ -257,6 +323,7 @@ export default async function PublicBookingPage({
             daysAhead={windowDays}
             cancelDeadlineHours={provider.cancel_deadline_hours}
             action={createBooking}
+            ownerView={isOwner}
           />
         )}
 

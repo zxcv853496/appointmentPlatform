@@ -2,6 +2,8 @@
 
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
@@ -30,12 +32,15 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { PickerDay, type PickerDayProps } from "@mui/x-date-pickers/PickerDay";
 import dayjs, { type Dayjs } from "dayjs";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { createContext, useContext, useEffect, useRef, useTransition } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { ServiceDetailsDialog } from "@/components/booking/ServiceDetailsDialog";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { PriceSummary } from "@/components/PriceSummary";
+import { mediaUrl } from "@/lib/media";
 import { formatDateLabel, formatDateTime, formatTime } from "@/lib/time";
 import { priceBreakdown, upfrontAmount, type Service } from "@/lib/types";
 
@@ -55,6 +60,8 @@ type Props = {
   /** Customers can cancel until this many hours before the start (undefined: not known). */
   cancelDeadlineHours?: number;
   action: (formData: FormData) => Promise<void>;
+  /** The provider looking at their own page: shows "Edit" links on the services. */
+  ownerView?: boolean;
 };
 
 const PERIODS = [
@@ -147,6 +154,7 @@ export function BookingFlow(props: Props) {
   const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [details, setDetails] = useState<Service | null>(null);
 
   const service = services.find((s) => s.id === serviceId);
   // Only an open slot can be the chosen one, even if the URL names a booked time.
@@ -180,6 +188,16 @@ export function BookingFlow(props: Props) {
     <OpenDatesContext.Provider value={new Set(openDates)}>
       <Box sx={{ position: "relative", pb: { xs: service ? 10 : 0, md: 0 } }}>
         {pending && <LinearProgress sx={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 2000 }} />}
+        {details && (
+          <ServiceDetailsDialog
+            service={details}
+            onClose={() => setDetails(null)}
+            onChoose={() => {
+              setDetails(null);
+              go({ service: details.id });
+            }}
+          />
+        )}
 
         <Grid container spacing={{ xs: 4, md: 5 }} sx={{ opacity: pending ? 0.6 : 1, transition: "opacity .2s" }}>
           <Grid size={{ xs: 12, md: 7 }}>
@@ -191,6 +209,8 @@ export function BookingFlow(props: Props) {
                 <Stack spacing={1.5}>
                   {services.map((s) => {
                     const selected = s.id === service?.id;
+                    const cover = s.image_paths?.[0];
+                    const hasDetails = !!s.description || !!s.image_paths?.length;
                     return (
                       <Card
                         key={s.id}
@@ -208,9 +228,13 @@ export function BookingFlow(props: Props) {
                         <CardActionArea onClick={() => go({ service: s.id })} aria-pressed={selected}>
                           <CardContent sx={{ display: "flex", gap: 2, alignItems: "center" }}>
                             <Avatar
+                              src={cover ? mediaUrl(cover) : undefined}
+                              alt=""
+                              variant={cover ? "rounded" : "circular"}
                               sx={{
-                                width: 44,
-                                height: 44,
+                                width: cover ? 64 : 44,
+                                height: cover ? 64 : 44,
+                                borderRadius: cover ? 2 : undefined,
                                 fontWeight: 800,
                                 bgcolor: selected ? "primary.main" : ROSE_TINT,
                                 color: selected ? "#fff" : "primary.main",
@@ -234,12 +258,49 @@ export function BookingFlow(props: Props) {
                               >
                                 <PriceSummary price={priceBreakdown(s)} />
                               </Typography>
+                              {s.description && (
+                                <Typography
+                                  variant="body2"
+                                  color="text.secondary"
+                                  sx={{
+                                    mt: 0.5,
+                                    display: "-webkit-box",
+                                    WebkitLineClamp: 2,
+                                    WebkitBoxOrient: "vertical",
+                                    overflow: "hidden",
+                                    whiteSpace: "pre-line",
+                                    overflowWrap: "anywhere",
+                                  }}
+                                >
+                                  {s.description}
+                                </Typography>
+                              )}
                             </Box>
                             <Zoom in={selected}>
                               <CheckCircleIcon color="primary" />
                             </Zoom>
                           </CardContent>
                         </CardActionArea>
+                        {(hasDetails || props.ownerView) && (
+                          <Stack direction="row" spacing={1} sx={{ px: 1.5, pb: 1, mt: -1, justifyContent: "flex-end" }}>
+                            {hasDetails && (
+                              <Button size="small" startIcon={<InfoOutlinedIcon />} onClick={() => setDetails(s)}>
+                                {t("booking.details.open")}
+                              </Button>
+                            )}
+                            {props.ownerView && (
+                              <Button
+                                size="small"
+                                color="inherit"
+                                startIcon={<EditOutlinedIcon />}
+                                component={Link}
+                                href={`/dashboard/services?edit=${s.id}`}
+                              >
+                                {t("services.edit")}
+                              </Button>
+                            )}
+                          </Stack>
+                        )}
                       </Card>
                     );
                   })}

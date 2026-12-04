@@ -337,7 +337,10 @@
       "shown": "Visible on your booking page",
       "hidden": "Hidden from your booking page"
     },
-    "edit": "Edit"
+    "edit": "Edit",
+    "description": "Description",
+    "descriptionPlaceholder": "e.g. what happens, who it suits, how long it lasts, aftercare",
+    "descriptionHelp": "Optional, shown on your booking page ({count}/{max})"
   },
   "settings": {
     "title": "Service settings",
@@ -523,6 +526,17 @@
       "ruleAnytime": "You can cancel yourself any time before the start",
       "until": "You can cancel yourself until {time}",
       "rebook": "To reschedule, cancel before the deadline and book again."
+    },
+    "details": {
+      "open": "Details",
+      "close": "Close",
+      "choose": "Choose this service",
+      "minutes": "{count} min",
+      "photoAlt": "{name}, photo {n}"
+    },
+    "owner": {
+      "hint": "This is your booking page. Only you see the buttons for changing the cover, the profile photo and your services.",
+      "dashboard": "Back to dashboard"
     }
   },
   "customer": {
@@ -769,5 +783,39 @@
     "contactHelp": "Email, Instagram or LINE ID, so we can reply",
     "submit": "Send",
     "sent": "Thanks, we got your feedback!"
+  },
+  "media": {
+    "cropAvatar": "Adjust profile photo",
+    "cropCover": "Adjust cover",
+    "cropHint": "Drag to move, use the slider to zoom",
+    "zoom": "Zoom",
+    "cancel": "Cancel",
+    "useThis": "Use this photo",
+    "avatarAdd": "Add profile photo",
+    "avatarChange": "Change profile photo",
+    "coverAdd": "Add cover",
+    "coverChange": "Change cover",
+    "choosePhoto": "Choose a new photo",
+    "remove": "Remove",
+    "avatarSaved": "Profile photo updated",
+    "avatarRemoved": "Profile photo removed",
+    "coverSaved": "Cover updated",
+    "coverRemoved": "Cover removed",
+    "servicePhotos": "Photos",
+    "servicePhotosHelp": "Optional, up to {max}; the first one is the cover. Phone photos are compressed automatically.",
+    "addPhoto": "Add photo",
+    "cover": "Cover",
+    "makeCover": "Make cover",
+    "removePhoto": "Remove photo",
+    "settingsTitle": "Booking page look",
+    "settingsHelp": "Without photos your page uses the default look. You can also change them on your booking page while signed in.",
+    "avatar": "Profile photo",
+    "coverPhoto": "Cover",
+    "viewPage": "View my booking page",
+    "error": {
+      "tooLarge": "That photo is over 10 MB. Please pick another.",
+      "notImage": "That file isn't a photo. Please pick another.",
+      "failed": "Upload failed. Please try again."
+    }
   }
 }

@@ -20,11 +20,14 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTheme } from "@mui/material/styles";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { deleteService, saveService, type ServiceActionResult } from "@/app/dashboard/services/actions";
+import { ServiceImagesField } from "@/components/dashboard/ServiceImagesField";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
 import { PriceSummary } from "@/components/PriceSummary";
+import { discardUploads } from "@/lib/image-upload";
+import { MAX_DESCRIPTION } from "@/lib/media";
 import { priceBreakdown, type PaymentMode, type Service } from "@/lib/types";
 
 const DURATIONS = [30, 45, 60, 90, 120];
@@ -58,6 +61,16 @@ export function ServiceDialog({
   const [price, setPrice] = useState(service ? String(service.price) : "");
   const [deposit, setDeposit] = useState(service?.deposit_amount ? String(service.deposit_amount) : "");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [description, setDescription] = useState(service?.description ?? "");
+  const [images, setImages] = useState<string[]>(service?.image_paths ?? []);
+  // Photos uploaded in this dialog and not saved yet; removed again if it's cancelled.
+  const fresh = useRef(new Set<string>());
+
+  const cancel = () => {
+    void discardUploads([...fresh.current]);
+    fresh.current.clear();
+    onClose();
+  };
 
   const breakdown = priceBreakdown({
     payment_mode: mode,
@@ -67,12 +80,15 @@ export function ServiceDialog({
 
   const submit = async (formData: FormData) => {
     const result = await saveService(formData);
-    if (result.ok) onDone(service ? "updated" : "created");
+    if (result.ok) {
+      fresh.current.clear();
+      onDone(service ? "updated" : "created");
+    }
     else onError(result);
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullScreen={fullScreen} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={cancel} fullScreen={fullScreen} fullWidth maxWidth="sm">
       <ValidatedForm action={submit} checks={["deposit"]} sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
         <DialogTitle>{service ? t("services.dialogEditTitle") : t("services.dialogAddTitle")}</DialogTitle>
         <DialogContent dividers>
@@ -87,6 +103,21 @@ export function ServiceDialog({
               autoFocus={!service}
               slotProps={{ htmlInput: { maxLength: 50 } }}
             />
+
+            <FormTextField
+              name="description"
+              label={t("services.description")}
+              placeholder={t("services.descriptionPlaceholder")}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              multiline
+              minRows={3}
+              maxRows={10}
+              helperText={t("services.descriptionHelp", { count: description.length, max: MAX_DESCRIPTION })}
+              slotProps={{ htmlInput: { maxLength: MAX_DESCRIPTION } }}
+            />
+
+            <ServiceImagesField paths={images} onChange={setImages} fresh={fresh} />
 
             {/* Duration: presets plus custom */}
             <Box>
@@ -194,7 +225,7 @@ export function ServiceDialog({
             </Button>
           )}
           <Box sx={{ flex: 1 }} />
-          <Button color="inherit" onClick={onClose}>
+          <Button color="inherit" onClick={cancel}>
             {t("services.cancel")}
           </Button>
           <SubmitButton variant="contained">{service ? t("common.save") : t("services.add")}</SubmitButton>
@@ -205,7 +236,10 @@ export function ServiceDialog({
         <DeleteServiceDialog
           service={service}
           onClose={() => setConfirmDelete(false)}
-          onDone={() => onDone("deleted")}
+          onDone={() => {
+            void discardUploads([...fresh.current]);
+            onDone("deleted");
+          }}
           onError={onError}
         />
       )}

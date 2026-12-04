@@ -1,11 +1,15 @@
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import PhotoLibraryOutlinedIcon from "@mui/icons-material/PhotoLibraryOutlined";
 import RuleIcon from "@mui/icons-material/Rule";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import SettingsIcon from "@mui/icons-material/Settings";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import Accordion from "@mui/material/Accordion";
+import Avatar from "@mui/material/Avatar";
+import Button from "@mui/material/Button";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
@@ -20,6 +24,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LineConnectCard } from "@/components/dashboard/LineConnectCard";
+import { ProviderMediaControl } from "@/components/media/ProviderMediaControl";
 import { TimeOffForm } from "@/components/dashboard/TimeOffForm";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { FormTextField, ValidatedForm } from "@/components/form/ValidatedForm";
@@ -27,6 +32,7 @@ import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import type { AppLocale } from "@/i18n/config";
 import { requireProvider } from "@/lib/auth";
 import { addFriendUrl, lineConfigured } from "@/lib/line";
+import { mediaUrl } from "@/lib/media";
 import { lineUserIdOf } from "@/lib/oauth";
 import type { BusinessHours } from "@/lib/slots";
 import { SLUG_PATTERN } from "@/lib/slug";
@@ -92,6 +98,63 @@ export default async function SettingsPage({
       <PageTitle icon={<SettingsIcon />} subtitle={t("settings.subtitle")}>{t("settings.title")}</PageTitle>
 
       <Stack spacing={3}>
+        {/* Booking page look: avatar and cover photo (also editable on the booking page itself) */}
+        <Card>
+          <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+            <Heading icon={<PhotoLibraryOutlinedIcon />} title={t("media.settingsTitle")} subtitle={t("media.settingsHelp")} />
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={3}>
+              <Stack spacing={1.5} sx={{ alignItems: "center" }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, alignSelf: "flex-start" }}>
+                  {t("media.avatar")}
+                </Typography>
+                <Avatar
+                  src={provider.avatar_path ? mediaUrl(provider.avatar_path) : undefined}
+                  alt=""
+                  sx={{
+                    width: 88,
+                    height: 88,
+                    fontSize: "2.2rem",
+                    fontWeight: 800,
+                    color: "#fff",
+                    background: "linear-gradient(135deg, #e0799b 0%, #a8325a 100%)",
+                  }}
+                >
+                  {provider.display_name.slice(0, 1)}
+                </Avatar>
+                <ProviderMediaControl kind="avatar" hasImage={!!provider.avatar_path} look="button" />
+              </Stack>
+              <Stack spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {t("media.coverPhoto")}
+                </Typography>
+                <Box
+                  sx={{
+                    aspectRatio: "3 / 1",
+                    borderRadius: 2,
+                    border: 1,
+                    borderColor: "divider",
+                    background: provider.cover_path
+                      ? `url("${mediaUrl(provider.cover_path)}") center / cover no-repeat`
+                      : "linear-gradient(180deg, #f8e9ef 0%, #fbf7f5 100%)",
+                  }}
+                />
+                <Box>
+                  <ProviderMediaControl kind="cover" hasImage={!!provider.cover_path} look="button" />
+                </Box>
+              </Stack>
+            </Stack>
+            <Button
+              href={`/${provider.slug}`}
+              target="_blank"
+              size="small"
+              endIcon={<OpenInNewIcon />}
+              sx={{ mt: 2 }}
+            >
+              {t("media.viewPage")}
+            </Button>
+          </CardContent>
+        </Card>
+
         {/* Profile, rules and bank account */}
         <Card>
           <CardContent sx={{ p: { xs: 2, md: 3 } }}>

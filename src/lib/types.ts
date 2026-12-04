@@ -33,6 +33,9 @@ export type Provider = {
   bank_name: string | null;
   bank_account: string | null;
   account_holder: string | null;
+  /** Booking page photos in the media bucket; null = default look. */
+  avatar_path?: string | null;
+  cover_path?: string | null;
 };
 
 export type Service = {
@@ -43,6 +46,10 @@ export type Service = {
   payment_mode: PaymentMode;
   deposit_amount: number | null;
   is_active?: boolean;
+  /** Plain text shown on the booking page, line breaks kept. */
+  description?: string | null;
+  /** Up to 3 photos in the media bucket; the first is the cover. */
+  image_paths?: string[];
 };
 
 export type Booking = {

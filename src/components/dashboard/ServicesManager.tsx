@@ -21,14 +21,19 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { setServiceActive, type ServiceActionResult } from "@/app/dashboard/services/actions";
 import { PriceSummary } from "@/components/PriceSummary";
+import { mediaUrl } from "@/lib/media";
 import { priceBreakdown, type Service } from "@/lib/types";
 import { PageTitle } from "@/components/PageTitle";
 import { useToast } from "@/components/toast/ToastProvider";
 import { DeleteServiceDialog, ServiceDialog, type ServiceToast } from "./ServiceDialog";
 
-export function ServicesManager({ services }: { services: Service[] }) {
+export function ServicesManager({ services, editId }: { services: Service[]; editId?: string }) {
   const t = useTranslations();
-  const [dialog, setDialog] = useState<{ key: number; service?: Service } | null>(null);
+  // ?edit=<id> (the "Edit" link on the provider's own booking page) opens that service.
+  const [dialog, setDialog] = useState<{ key: number; service?: Service } | null>(() => {
+    const service = services.find((s) => s.id === editId);
+    return service ? { key: 0, service } : null;
+  });
   const [deleting, setDeleting] = useState<Service | null>(null);
   const toast = useToast();
   // Optimistic on/off state while a switch request is in flight.
@@ -102,7 +107,12 @@ export function ServicesManager({ services }: { services: Service[] }) {
             return (
               <Card key={s.id} sx={{ display: "flex", alignItems: "stretch", opacity: active ? 1 : 0.6, transition: "opacity .2s" }}>
                 <CardActionArea onClick={() => openDialog(s)} sx={{ flex: 1, p: 2, display: "flex", gap: 2, justifyContent: "flex-start" }}>
-                  <Avatar sx={{ bgcolor: "#fdf1f5", color: "primary.main", display: { xs: "none", sm: "flex" } }}>
+                  <Avatar
+                    variant={s.image_paths?.length ? "rounded" : "circular"}
+                    src={s.image_paths?.length ? mediaUrl(s.image_paths[0]) : undefined}
+                    alt=""
+                    sx={{ bgcolor: "#fdf1f5", color: "primary.main", display: { xs: "none", sm: "flex" } }}
+                  >
                     <DesignServicesIcon />
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>

@@ -337,7 +337,10 @@
       "shown": "已上架，預約頁會顯示這個服務",
       "hidden": "已下架，預約頁暫時不顯示這個服務"
     },
-    "edit": "編輯"
+    "edit": "編輯",
+    "description": "服務介紹",
+    "descriptionPlaceholder": "例如：服務流程、適合對象、維持時間、注意事項",
+    "descriptionHelp": "選填，客人在預約頁可以看到（{count}/{max} 字）"
   },
   "settings": {
     "title": "服務設定",
@@ -523,6 +526,17 @@
       "ruleAnytime": "服務開始前都可以自行取消",
       "until": "{time} 前可以自行取消",
       "rebook": "想改期的話，請在期限前取消後重新預約。"
+    },
+    "details": {
+      "open": "查看詳情",
+      "close": "關閉",
+      "choose": "選這個服務",
+      "minutes": "{count} 分鐘",
+      "photoAlt": "{name} 第 {n} 張照片"
+    },
+    "owner": {
+      "hint": "這是你的預約頁。更換封面、大頭貼和編輯服務的按鈕只有你看得到，客人看不到。",
+      "dashboard": "回到後台"
     }
   },
   "customer": {
@@ -769,5 +783,39 @@
     "contactHelp": "Email、IG 或 LINE ID，方便我們回覆你",
     "submit": "送出",
     "sent": "已收到你的回饋，謝謝！"
+  },
+  "media": {
+    "cropAvatar": "調整大頭貼",
+    "cropCover": "調整封面",
+    "cropHint": "拖曳移動位置，用下方滑桿放大縮小",
+    "zoom": "縮放",
+    "cancel": "取消",
+    "useThis": "使用這張",
+    "avatarAdd": "上傳大頭貼",
+    "avatarChange": "更換大頭貼",
+    "coverAdd": "上傳封面",
+    "coverChange": "更換封面",
+    "choosePhoto": "選擇新照片",
+    "remove": "移除",
+    "avatarSaved": "已更新大頭貼",
+    "avatarRemoved": "已移除大頭貼",
+    "coverSaved": "已更新封面",
+    "coverRemoved": "已移除封面",
+    "servicePhotos": "服務照片",
+    "servicePhotosHelp": "選填，最多 {max} 張，第一張是封面。手機照片會自動壓縮。",
+    "addPhoto": "新增照片",
+    "cover": "封面",
+    "makeCover": "設為封面",
+    "removePhoto": "移除照片",
+    "settingsTitle": "預約頁外觀",
+    "settingsHelp": "沒上傳時會使用預設樣式。你也可以登入後直接在自己的預約頁上更換。",
+    "avatar": "大頭貼",
+    "coverPhoto": "封面",
+    "viewPage": "查看我的預約頁",
+    "error": {
+      "tooLarge": "照片超過 10 MB，請換一張",
+      "notImage": "這個檔案不是照片，請換一張",
+      "failed": "上傳失敗，請稍後再試"
+    }
   }
 }

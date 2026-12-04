@@ -74,6 +74,7 @@ const zh: Docs = {
           "提供正確的服務、價格、營業時間與收款資訊。",
           "妥善使用預約者的個人資料，僅用於該筆預約的聯絡與服務。",
           "不得利用本平台從事違法或侵害他人權益的行為。",
+          "上傳到預約頁的圖片與文字，須為你本人所有或已取得合法使用權；違反法令或侵害他人權益的內容，本平台得逕行移除。",
         ],
       },
       {
@@ -163,6 +164,7 @@ const en: Docs = {
           "Keep services, prices, hours and bank details accurate.",
           "Use clients' personal data only to contact and serve them for their booking.",
           "Don't use the service for anything unlawful or harmful to others.",
+          "Photos and text you put on your booking page must be yours or used with permission. We may remove content that breaks the law or infringes others' rights.",
         ],
       },
       {
